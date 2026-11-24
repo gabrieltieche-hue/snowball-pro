@@ -18,8 +18,6 @@ interface SegmentedControlProps<T extends string> {
 export function SegmentedControl<T extends string>({ value, onChange, options, ariaLabel }: SegmentedControlProps<T>) {
   const containerRef = useRef<HTMLDivElement>(null)
 
-  // Roving tabindex : seul l'option active est dans l'ordre de tabulation, et
-  // ←/→/Home/End déplacent la sélection ET le focus (pattern radiogroup ARIA).
   const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key !== "ArrowLeft" && e.key !== "ArrowRight" && e.key !== "Home" && e.key !== "End") return
     e.preventDefault()

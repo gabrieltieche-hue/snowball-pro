@@ -34,13 +34,6 @@ const COMPARISON_RATES = [3, 5, 7, 10, 12]
 
 const SCENARIO_LABELS = { prudent: "Prudent", central: "Central", optimiste: "Optimiste" } as const
 
-/**
- * Libellé de taux sans zéros inutiles : 10 → « 10% », 10.07 → « 10,07% »,
- * 12.5 → « 12,5% » (virgule en français, point en anglais). Audit v5.6.3 :
- * avant, le tableau arrondissait les taux à l'entier (« 10 % ») pendant que
- * le calcul principal utilisait 10,07 % — deux chiffres différents pour la
- * même étiquette. La ligne du taux COURANT affiche sa valeur exacte.
- */
 const makeFmtRate =
   (lang: "fr" | "en") =>
   (r: number): string => {
@@ -53,9 +46,6 @@ export function GoalTab({ inputs, rows, darkMode, updateInput }: GoalTabProps) {
   const { tr, lang, fmtCurrency, fmtDecimal } = useLang()
   const fmtRate = makeFmtRate(lang)
   const historical = getHistoricalDataset(inputs.historicalIndex)
-  // Scénario du Simulateur : prudent (réel composé) / central (géométrique) /
-  // optimiste (arithmétique) — repris quand « Utiliser mon scénario principal »
-  // est actif (paquet 2 : l'objectif inversé part des MÊMES hypothèses).
   const scenarioRate =
     inputs.returnScenario === "prudent"
       ? historical.netReturn
@@ -78,19 +68,11 @@ export function GoalTab({ inputs, rows, darkMode, updateInput }: GoalTabProps) {
   const lastRow = rows[rows.length - 1]
   const difficulty = DIFFICULTY_META[goalResult.difficulty]
   const scenarioRates = [historical.netReturn * 100, historical.compoundedReturn * 100, historical.avgReturn * 100]
-  // Affichage TOUJOURS aligné sur le calcul : en mode synchronisé, les textes
-  // des cartes citent les valeurs du scénario principal (durée, rendement,
-  // épargne, capital) au lieu des réglages de l'onglet Objectif qui restent
-  // figés (audit — « 15 ans » à côté d'un calcul à 20 ans).
   const effDuration = eff?.goalDuration ?? inputs.goalDuration
   const effRate = eff?.goalAnnualReturn ?? inputs.goalAnnualReturn
   const effCapital = eff?.goalCapital ?? inputs.goalCapital
   const effPayment = eff?.goalPayment ?? inputs.goalPayment
 
-  // Inversion Monte-Carlo (paquet 2) : versement mensuel pour atteindre
-  // l'objectif dans P10/P50/P90 des scénarios — calculé sur le scénario
-  // PRINCIPAL (capital, durée, frais, fiscalité), pas sur une calculatrice
-  // indépendante.
   const [mcInv, setMcInv] = useState<{ p10: number; p50: number; p90: number } | null>(null)
   const [invRunning, setInvRunning] = useState(false)
   const [invProgress, setInvProgress] = useState(0)
@@ -106,7 +88,7 @@ export function GoalTab({ inputs, rows, darkMode, updateInput }: GoalTabProps) {
     setInvProgress(0)
     setMcInv(null)
     const base = { ...inputs, mcRuns: 600 }
-    const totalIter = 42 // 3 percentiles × 14 itérations
+    const totalIter = 42
     const out = { p90: 0, p50: 0, p10: 0 }
     try {
       let done = 0
@@ -169,8 +151,6 @@ export function GoalTab({ inputs, rows, darkMode, updateInput }: GoalTabProps) {
             onChange={v => updateInput("goalTarget", v)}
           />
           {eff ? (
-            /* Mode synchronisé : les hypothèses viennent du Simulateur — une
-                carte récapitulative à la place des 4 curseurs indépendants. */
             <div className="rounded-xl bg-primary/8 border border-primary/20 p-3.5 text-[10px] leading-relaxed text-text-dim self-end">
               <div className="flex items-center gap-1.5 mb-1.5">
                 <RefreshCw size={11} className="text-primary shrink-0" />
@@ -348,13 +328,6 @@ export function GoalTab({ inputs, rows, darkMode, updateInput }: GoalTabProps) {
                     même étiquette). Les 3 taux de scénario (prudent / central /
                     optimiste du Simulateur) sont inclus avec un badge (paquet 2). */}
                 {(() => {
-                  // Déduplication sur la valeur ARRONDIE (audit) : 10,07 (taux
-                  // courant) et 10,0655 (moyenne arithmétique) s'affichaient en
-                  // deux lignes « 10,07 % ← Optimiste » avec des montants
-                  // différents — une seule ligne par taux affiché. FIRST WINS :
-                  // le taux COURANT est inséré en premier, c'est SA valeur
-                  // exacte qui reste (le montant de la carte principale se
-                  // retrouve à l'identique dans la ligne correspondante).
                   const seen = new Set<string>()
                   const dedup: number[] = []
                   for (const rr of [(eff?.goalAnnualReturn ?? inputs.goalAnnualReturn) * 100]

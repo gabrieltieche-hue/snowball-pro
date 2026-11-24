@@ -7,25 +7,14 @@ import { cn } from "../../utils/cn"
 
 interface SharePanelProps {
   inputs: SimulationInputs
-  /** Appelé après chaque action — ferme le menu « ⋯ » qui héberge le panneau. */
   onDone: () => void
 }
 
-/**
- * Panneau de partage (refonte header) : les 4 canaux (X, WhatsApp, LinkedIn,
- * copie du lien) vivent désormais dans un sous-panneau du menu « ⋯ ». Chaque
- * lien embarque le scénario pré-rempli (`#s=…` via buildShareUrl) + un
- * paramètre UTM (`utm_source=partage&utm_medium=…`) pour mesurer chaque canal
- * dans GoatCounter. Aucune donnée ne quitte le navigateur : le lien partagé
- * est la seule chose transmise.
- */
 export function SharePanel({ inputs, onDone }: SharePanelProps) {
   const { tr } = useLang()
   const [copied, setCopied] = useState(false)
 
   const base = buildShareUrl(inputs)
-  // UTM inséré AVANT le hash : l'état `#s=…` reste intact, GoatCounter voit le
-  // canal dans le path (`/?utm_source=partage&utm_medium=x#s=…`).
   const withUtm = (medium: string): string => {
     const idx = base.indexOf("#")
     if (idx === -1) return base

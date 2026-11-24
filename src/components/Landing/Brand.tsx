@@ -1,9 +1,6 @@
 import { Wallet } from "lucide-react"
 import { useLang } from "../../i18n"
 
-/** Marque SNOWBALL PRO — même emblème or que l'en-tête de l'app.
- *  Compacte sur mobile (v6.23) : logo 32 px et sous-titre masqué, pour que
- *  l'en-tête tienne sur une seule ligne au lieu de manger l'écran. */
 export function Brand() {
   const { tr } = useLang()
   return (

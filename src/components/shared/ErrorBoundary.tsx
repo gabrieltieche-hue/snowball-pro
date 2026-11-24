@@ -39,11 +39,6 @@ function ErrorFallback({ label, message }: { label?: string; message: string }) 
   )
 }
 
-/**
- * Garde-fou par onglet : une erreur de rendu (ex. un graphe Recharts) ne doit
- * jamais faire tomber toute l'application. Affiche un message (traduit, v6.12)
- * avec un bouton de rechargement ciblé.
- */
 export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
   state: ErrorBoundaryState = { hasError: false, message: "" }
 

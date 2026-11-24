@@ -27,30 +27,11 @@ const REAL = "#334155"
 
 const fmtRate = (r: number, lang: "fr" | "en" = "fr"): string => `${fmtDecimal(r * 100, 2, lang)} %`
 
-/**
- * Rapport patrimonial de synthèse — la vue « Enregistrer en PDF ».
- *
- * Imprimable et autonome : contrairement à l'app (tokens clair/sombre), ce
- * rapport utilise UNIQUEMENT une palette claire figée (Tailwind + hex) pour
- * rendre exactement pareil sur papier et à l'écran, quel que soit le thème
- * actif. Il est monté à la demande (au clic « Rapport PDF »), rendu hors-écran
- * (794 px ≈ A4 à 96 dpi, pour que Recharts mesure correctement son conteneur),
- * puis seul affiché à l'impression via la classe `.report-print-only`
- * (cf. index.css) — le shell de l'app est masqué (`@media print`).
- *
- * Contenu : page de garde + héro du résultat, graphique de projection,
- * fiscalité, détail année par année et méthodologie — le parcours bancaire
- * promis (PISTES V6.1 — idée 2 validée).
- */
 export function PatrimonialReport({ rows, inputs }: PatrimonialReportProps) {
   const { tr, lang, fmtCurrency, fmtCompact } = useLang()
   const lastRow = rows[rows.length - 1]
   const kpis = useMemo(() => computeKPIs(rows, inputs), [rows, inputs])
   const historical = getHistoricalDataset(inputs.historicalIndex)
-  // Graphique : échelle EUROS COURANTS (ce qui sera réellement sur le compte),
-  // avec la courbe du pouvoir d'achat en pointillés — le rapport montre les
-  // deux, comme toute l'app. (useMemo placé AVANT l'early-return : les hooks
-  // doivent être appelés dans le même ordre à chaque rendu — règle des hooks.)
   const chartData = useMemo(() => {
     const series = buildEquitySeries(rows, false, inputs.envelope)
     return rows.map((r, i) => ({ ...series[i], réel: Math.round(r.real) }))
@@ -67,8 +48,6 @@ export function PatrimonialReport({ rows, inputs }: PatrimonialReportProps) {
         ? historical.avgReturn
         : historical.compoundedReturn
 
-  // Même décomposition que le héro de l'app : l'échelle mise en avant suit le
-  // toggle « Euros d'aujourd'hui », l'autre échelle reste affichée.
   const total = showReal ? lastRow.real : lastRow.nominal
   const invested = showReal ? lastRow.investedReal : lastRow.investedNom
   const growth = Math.max(0, total - invested)
@@ -79,7 +58,6 @@ export function PatrimonialReport({ rows, inputs }: PatrimonialReportProps) {
     ? { amount: lastRow.nominal, label: tr("sur le compte") + (endYear ? ` ${tr("en")} ${endYear}` : "") }
     : { amount: lastRow.real, label: tr("en euros d'aujourd'hui") }
 
-  // Fiscalité : MÊME appel que le FiscalPanel de l'app (une seule doctrine).
   const taxInfo = computeTaxBreakdown(
     lastRow.interestsNom,
     inputs.envelope,
@@ -120,10 +98,6 @@ export function PatrimonialReport({ rows, inputs }: PatrimonialReportProps) {
     { label: tr("Inflation"), value: fmtRate(inputs.inflation, lang) },
   ]
 
-  // MÊMES DONNÉES que SummaryStats (une seule doctrine) : l'app les montre en
-  // panneau titré « Votre capital en détail », le rapport en grille de cartes
-  // imprimables — même échelle mise en avant (grand chiffre), l'autre en
-  // sous-titre. Le facteur de déflation est le helper partagé du moteur.
   const factor = deflationFactor(lastRow)
   const netAfterTax = lastRow.taxNet
   const taxAmount = Math.max(0, lastRow.nominal - lastRow.taxNet)
@@ -149,8 +123,6 @@ export function PatrimonialReport({ rows, inputs }: PatrimonialReportProps) {
     {
       label: tr("Total épargné"),
       value: fmtCurrency(showReal ? lastRow.investedReal : lastRow.investedNom),
-      // Gains en or (même traitement que le panneau de l'app v6.9.0) : la
-      // statistique la plus motivante n'est plus une légende grise.
       sub: `${tr("Gains de la bourse :")} +${fmtCurrency(
         Math.max(
           0,

@@ -39,8 +39,6 @@ describe("hash — SHA-256 (vecteurs NIST publiés)", () => {
   })
 
   it("le séparateur « : » évite l'ambiguïté sel/mot de passe", () => {
-    // « ab » + « cdef » ≠ « abc » + « def » — deux couples distincts ne
-    // doivent jamais produire le même hash.
     expect(hashPassword("cdef", "ab")).not.toBe(hashPassword("def", "abc"))
   })
 })
@@ -56,9 +54,9 @@ describe("validation des identifiants", () => {
 
   it("force 8 caractères + lettre + chiffre pour le mot de passe", () => {
     expect(validatePassword("secret12")).toBeNull()
-    expect(validatePassword("court1")).not.toBeNull() // < 8
-    expect(validatePassword("seulementdeslettres")).not.toBeNull() // sans chiffre
-    expect(validatePassword("123456789")).not.toBeNull() // sans lettre
+    expect(validatePassword("court1")).not.toBeNull()
+    expect(validatePassword("seulementdeslettres")).not.toBeNull()
+    expect(validatePassword("123456789")).not.toBeNull()
     expect(validatePassword("")).not.toBeNull()
   })
 
@@ -80,9 +78,7 @@ describe("cycle de vie des comptes (storage mémoire)", () => {
     expect(result.ok).toBe(true)
     if (!result.ok) return
     expect(result.account.email).toBe("marie@exemple.fr")
-    // Le mot de passe n'est JAMAIS stocké en clair
     expect(JSON.stringify(storage.getItem(ACCOUNTS_KEY))).not.toContain("secret12")
-    // La session est persistée
     expect(getSession(storage)?.userId).toBe(result.account.id)
     expect(getAccount(storage, result.account.id)?.name).toBe("Marie")
   })
@@ -131,8 +127,6 @@ describe("cycle de vie des comptes (storage mémoire)", () => {
     register(storage, { name: "Marie", email: "marie@exemple.fr", password: "secret12" })
     expect(getSession(storage)).not.toBeNull()
 
-    // Le compte est supprimé derrière la session (nettoyage externe) : la
-    // session doit être invalidée ET purgée — jamais de session fantôme.
     storage.setItem(ACCOUNTS_KEY, "[]")
     expect(getSession(storage)).toBeNull()
     expect(storage.getItem(SESSION_KEY)).toBeNull()
@@ -172,7 +166,6 @@ describe("cycle de vie des comptes (storage mémoire)", () => {
   })
 
   it("browserStorage survit à un stockage indisponible (mode privé, quota)", () => {
-    // Simule un localStorage qui lève (proxy) : l'auth ne doit pas crasher.
     const boom = {
       getItem: () => {
         throw new Error("SecurityError")

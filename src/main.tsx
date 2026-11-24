@@ -6,10 +6,6 @@ import { MotionConfig } from "framer-motion"
 import "./index.css"
 import Root from "./Root"
 
-// App native (Capacitor) : une app ouvre le SIMULATEUR, pas la landing —
-// l'utilisateur a déjà été convaincu par l'App Store. On redirige vers #/app
-// avant le premier rendu (le hash router de Root en tient compte).
-// window.Capacitor est injecté par Capacitor à l'exécution (absent du web).
 declare global {
   interface Window {
     Capacitor?: { isNativePlatform?: () => boolean }
@@ -35,8 +31,6 @@ createRoot(rootEl).render(
   </StrictMode>,
 )
 
-// Service worker (PWA/offline) : uniquement en production. En dev il
-// mettrait en cache des assets intermédiaires et perturberait le HMR.
 if (import.meta.env.PROD && "serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("/sw.js").catch(() => {

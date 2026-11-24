@@ -3,17 +3,10 @@ import { useLang } from "../../i18n"
 import { cn } from "../../utils/cn"
 
 interface HelpTipProps {
-  /** Texte affiché dans l'infobulle au survol / au focus. */
   text: string
   className?: string
 }
 
-/**
- * Petite icône « ? » qui affiche une infobulle au survol (et au focus clavier /
- * au clic, pour l'accessibilité et le tactile). Utilisée pour expliquer des
- * notions clés comme « rendement brut vs net d'inflation » sans surcharger le
- * libellé du curseur.
- */
 export function HelpTip({ text, className }: HelpTipProps) {
   const { tr } = useLang()
   const [open, setOpen] = useState(false)

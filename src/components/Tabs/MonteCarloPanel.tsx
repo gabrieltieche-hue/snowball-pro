@@ -17,7 +17,6 @@ interface MonteCarloPanelProps {
   inputs: SimulationInputs
   darkMode: boolean
   updateInput: <K extends keyof SimulationInputs>(key: K, value: SimulationInputs[K]) => void
-  /** Mode Débutant / Avancé (audit) : masque les notions techniques (Pástor–Stambaugh…). */
   uiMode?: UiMode
 }
 
@@ -27,8 +26,6 @@ export function MonteCarloPanel({ inputs, darkMode, updateInput, uiMode = "debut
   const [running, setRunning] = useState(false)
   const [progress, setProgress] = useState(0)
   const [computedFor, setComputedFor] = useState("")
-  // Paquet 1 — le graphique peut s'afficher en euros courants (défaut) ou en
-  // euros d'aujourd'hui (bandes déflatées). Préférence d'affichage locale.
   const [showRealChart, setShowRealChart] = useState(false)
   const abortRef = useRef<AbortController | null>(null)
   const mountedRef = useRef(true)
@@ -48,27 +45,14 @@ export function MonteCarloPanel({ inputs, darkMode, updateInput, uiMode = "debut
         managementFees: inputs.managementFees,
         seed: inputs.seed,
         mcRuns: inputs.mcRuns,
-        // Monte Carlo rejoue TOUJOURS les rendements réels passés : plus de
-        // taux saisi, de volatilité, de mode de rendement ni de crise
-        // synthétique (tous supprimés en Option A) — ces paramètres ne
-        // peuvent plus influencer le résultat. Paramètres qui changent le
-        // résultat (taux de succès, fiscalité, inflation, années de
-        // détention) : sans eux, l'avertissement « relancez » ne se
-        // déclenchait pas à la modification.
         goalTarget: inputs.goalTarget,
         inflation: inputs.inflation,
-        // Mode d'inflation (custom/historique/dynamique) : il change le
-        // résultat via annualInflationForYear — son absence rendait le cache
-        // « à jour » à tort après un basculement (audit B8).
         inflationMode: inputs.inflationMode,
         taxCouple: inputs.taxCouple,
         peaYearsHeld: inputs.peaYearsHeld,
         avYearsHeld: inputs.avYearsHeld,
         tmi: inputs.tmi,
         ctoTaxMode: inputs.ctoTaxMode,
-        // Fiabilité (v5.5.0) : ces options changent le résultat du Monte Carlo
-        // — sans elles, l'avertissement « relancez » ne se déclencherait pas
-        // après un basculement.
         parameterUncertainty: inputs.parameterUncertainty,
         extendedHistory: inputs.extendedHistory,
       }),
@@ -77,8 +61,6 @@ export function MonteCarloPanel({ inputs, darkMode, updateInput, uiMode = "debut
 
   const isStale = mcResult !== null && computedFor !== inputsHash
 
-  // Nettoyage au démontage : annule la simulation en cours et évite les
-  // setState après unmount (setTimeout / promise en vol).
   useEffect(() => {
     mountedRef.current = true
     return () => {
@@ -237,9 +219,6 @@ export function MonteCarloPanel({ inputs, darkMode, updateInput, uiMode = "debut
         )}
 
         {!mcResult && !running && (
-          /* M14 — le CTA vit DANS l'état vide (avant, il était en haut de
-              l'onglet, à ~500 px de la zone vide) : l'action et son objet
-              sont au même endroit. */
           <div className="min-h-80 flex items-center justify-center flex-col gap-3 text-text-muted rounded-2xl border border-dashed border-border">
             <Dices size={44} className="text-primary/50" aria-hidden />
             <p className="text-xs font-semibold">

@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { TAB_FIELD, FIELD_SECTION, FIELD_INPUT_ID } from "../utils/validationTargets"
 
-// Champs susceptibles de produire une ValidationError dans validation.ts.
 const VALIDATED_FIELDS = [
   "capitalInitial",
   "monthlyPayment",

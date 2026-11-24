@@ -1,11 +1,5 @@
 import type { YearRow, TerminalBin } from "../types"
 
-/**
- * Facteur de conversion euros courants → euros d'aujourd'hui (real/nominal).
- * Source unique de déflation pour les cartes, le panneau fiscal et les
- * graphiques : sans lui, chaque écran recalculait son propre facteur et les
- * montants dérivaient (303 k€ d'impôts nominaux à côté d'une carte à 176 k€).
- */
 export function deflationFactor(row: YearRow): number {
   return row.nominal > 0 ? row.real / row.nominal : 1
 }
@@ -67,10 +61,6 @@ export function calcMaxDrawdown(values: number[]): { maxDrawdown: number; maxDra
   return { maxDrawdown, maxDrawdownPct }
 }
 
-/**
- * Loi normale (Box-Muller) alimentée par un générateur uniforme injecté :
- * reste déterministe à graine fixe et ne dépend d'aucun état global.
- */
 export function sampleNormal(mean: number, std: number, rng: () => number): number {
   let u1 = 0
   let u2 = 0
@@ -82,12 +72,6 @@ export function sampleNormal(mean: number, std: number, rng: () => number): numb
 
 const r100 = (x: number): number => Math.round(x * 100) / 100
 
-/**
- * Intervalle de confiance à 95 % d'une proportion (score de Wilson — précis
- * même près de 0 % / 100 %, contrairement à Wald). Le « 95,8 % » d'un taux de
- * survie n'est pas un point exact : c'est une fourchette qui dépend du nombre
- * de simulations. 10 000 runs → ± ~0,4 point ; 100 runs → ± ~4 points.
- */
 export function wilsonScoreCI(successes: number, total: number, z = 1.96): { low: number; high: number } {
   if (total <= 0) return { low: 0, high: 0 }
   const p = Math.min(1, Math.max(0, successes / total))
@@ -101,20 +85,6 @@ export function wilsonScoreCI(successes: number, total: number, z = 1.96): { low
   }
 }
 
-/**
- * Histogramme des issues terminales (30 classes par défaut). Deux corrections
- * v5.6.0 pour le rendre LISIBLE (avant : « des barres écrasées à gauche, on ne
- * comprend rien ») :
- *  1. Axe adaptatif sur les cas NON NULS : max(p95, 3 × médiane) au lieu du
- *     p99 — l'outlier de la fat tail n'écrase plus tout, et une majorité de
- *     faillites (0 €) ne réduit plus l'échelle à 1 €.
- *  2. Bornes NON LINÉAIRES (échelle √, bornes en (i/n)² × hi) : une
- *     distribution de capitaux finaux est très asymétrique — des classes
- *     linéaires concentrent toute la masse dans les 10 % gauche du graphe.
- *     L'échelle √ étale la masse sur toute la largeur tout en gardant la queue
- *     droite visible (le composant positionne médiane/moyenne sur la même
- *     échelle √). La dernière classe absorbe toujours ce qui dépasse.
- */
 export function buildTerminalHistogram(values: number[], binCount = 30): TerminalBin[] {
   if (values.length === 0) return []
   const sorted = [...values].sort((a, b) => a - b)

@@ -5,7 +5,7 @@ import math, os, random, subprocess, sys
 W, H, FPS = 1280, 720, 30
 SCENE = 12.5
 TOTAL = 75.0
-NFRAMES = int(TOTAL * FPS)  # 2250
+NFRAMES = int(TOTAL * FPS)
 BG = (18, 16, 14)
 GOLD = (201, 168, 106)
 IVOIRE = (245, 242, 235)
@@ -48,7 +48,6 @@ def txt_center(d, y, s, f, fill):
 def money(v):
     return f"{int(round(v)):,} €".replace(",", " ")
 
-# Trajectoires deterministes (mensualisation exacte)
 def growth(monthly, years, annual):
     m = (1 + annual) ** (1 / 12) - 1
     n = years * 12
@@ -84,11 +83,10 @@ def round_rect(d, xy, r, fill, outline=None):
 def draw_frame(i):
     t = i / FPS
     scene = min(int(t / SCENE), 5)
-    st = t - scene * SCENE  # temps dans scene
+    st = t - scene * SCENE
     img = Image.new("RGB", (W, H), BG)
     d = ImageDraw.Draw(img)
 
-    # particules or fixes (subtiles)
     for k in range(40):
         px = (k * 373) % W
         py = (k * 211) % H
@@ -114,7 +112,7 @@ def draw_frame(i):
         cap = "500 € par mois. Le temps fait le reste."
     elif scene == 1:
         txt_center(d, 60, "LA PROJECTION", F_MED, GOLD)
-        # cadre graphe
+
         gx, gy, gw, gh = 140, 160, 1000, 380
         d.rectangle([gx, gy, gx + gw, gy + gh], outline=(60, 55, 48))
         mx = max(G_OPT)
@@ -126,7 +124,7 @@ def draw_frame(i):
                 y = gy + gh - gh * g[k] / mx
                 pts.append((x, y))
             return pts
-        # attention: frac simplifie -> draw progressif sur 6s
+
         for g, col in [(G_PRU, (150, 150, 160)), (G_CEN, GOLD), (G_OPT, GREEN)]:
             pts = path_of(g, 1.0)
             if len(pts) > 1:
@@ -199,7 +197,6 @@ def draw_frame(i):
         txt_center(d, 540, "Tes données ne quittent jamais ton appareil.", F_SMALL, DIM)
         cap = "À toi. Calcule ton nombre magique."
 
-    # barre progression + timer + captions
     prog = t / TOTAL
     d.rectangle([0, 0, W * prog, 8], fill=GOLD)
     mm, ss = int(t // 60), int(t % 60)

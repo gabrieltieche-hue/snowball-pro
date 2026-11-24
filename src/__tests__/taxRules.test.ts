@@ -1,6 +1,4 @@
 import { describe, it, expect } from "vitest"
-// Import via le barrel (convention du projet) : taxRules et computeTaxBreakdown
-// sont re-exportés par src/engine/index.ts.
 import {
   getTaxRules,
   resolveTaxYear,
@@ -26,8 +24,8 @@ describe("taxRules — table fiscale par année (P0-1 v6)", () => {
     const r = getTaxRules(2026)
     expect(r.socialRate).toBeCloseTo(0.186)
     expect(pfuRate(r)).toBeCloseTo(0.314)
-    expect(r.pfuIncomeRate).toBeCloseTo(0.128) // part IR inchangée
-    expect(r.perSocialRate).toBeCloseTo(0.186) // PER suit la hausse
+    expect(r.pfuIncomeRate).toBeCloseTo(0.128)
+    expect(r.perSocialRate).toBeCloseTo(0.186)
   })
 
   it("2026 : l'assurance-vie est EXCLUE de la hausse (prélèvements sociaux 17,2 %)", () => {
@@ -76,14 +74,11 @@ describe("taxRules — table fiscale par année (P0-1 v6)", () => {
 
 describe("équivalence moteur — computeTaxBreakdown lit taxRules (P0-1 v6)", () => {
   it("2025 : résultats identiques aux valeurs historiques (preuve de rétrocompatibilité)", () => {
-    // CTO PFU 30 %
     const cto = computeTaxBreakdown(10000, "cto", 1, false, 0, { taxYear: 2025 })
     expect(cto.flatTax).toBeCloseTo(3000, 0)
-    // PEA ≥ 5 ans : 17,2 % de social seulement
     const pea = computeTaxBreakdown(10000, "pea", 6, false, 0, { taxYear: 2025 })
     expect(pea.incomeTax).toBe(0)
     expect(pea.socialCharges).toBeCloseTo(1720, 0)
-    // PER : gains au PFU 30 %
     const per = computeTaxBreakdown(10000, "per", 10, false, 0, { taxYear: 2025 })
     expect(per.flatTax).toBeCloseTo(3000, 0)
   })
@@ -107,13 +102,12 @@ describe("équivalence moteur — computeTaxBreakdown lit taxRules (P0-1 v6)", (
   it("2026 : l'AV reste à 17,2 % (exclue de la hausse), mêmes taux IR", () => {
     const result = computeTaxBreakdown(10000, "av", 10, false, 0, { taxYear: 2026 })
     expect(result.socialCharges).toBeCloseTo(1720, 0)
-    // Abattement 4 600 € puis taux réduit 7,5 % (primes sous plafond)
     expect(result.incomeTax).toBeCloseTo((10000 - 4600) * 0.075, 0)
   })
 
   it("2026 : PER — gains au PFU 31,4 %, versements toujours à la TMI pleine", () => {
     const result = computeTaxBreakdown(10000, "per", 10, false, 50000, { tmi: 0.3, taxYear: 2026 })
-    expect(result.contributionsTax).toBeCloseTo(15000, 0) // 50 k€ × 30 % TMI, sans abattement
+    expect(result.contributionsTax).toBeCloseTo(15000, 0)
     expect(result.socialCharges).toBeCloseTo(1860, 0)
     expect(result.flatTax).toBeCloseTo(3140, 0)
   })

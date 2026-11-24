@@ -9,10 +9,6 @@ interface AuthLayoutProps {
   children: ReactNode
 }
 
-/**
- * Coquille des écrans de connexion/inscription : en-tête avec la marque
- * (même emblème or que l'app), carte glass centrée, note de confidentialité.
- */
 export function AuthLayout({ title, subtitle, children }: AuthLayoutProps) {
   const { tr } = useLang()
   return (

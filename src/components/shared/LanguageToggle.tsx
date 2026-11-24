@@ -1,10 +1,6 @@
 import { Languages } from "lucide-react"
 import { useLang } from "../../i18n"
 
-/**
- * Bouton de langue (v6.12) : affiche le code de la langue courante (« FR » /
- * « EN ») et bascule au clic. La préférence est persistée par LangProvider.
- */
 export function LanguageToggle({ className = "" }: { className?: string }) {
   const { lang, toggleLang } = useLang()
   const label = lang === "fr" ? "Passer en anglais" : "Switch to French"

@@ -10,7 +10,6 @@ interface AIInsightCardProps {
   rows: YearRow[]
   inputs: SimulationInputs
   kpis: KPIs | null
-  /** Mode Débutant / Avancé (audit) : le terme « XIRR » est masqué en Débutant. */
   uiMode?: UiMode
 }
 
@@ -20,11 +19,6 @@ export function AIInsightCard({ rows, inputs, kpis, uiMode = "debutant" }: AIIns
   if (!lastRow || !kpis) return null
 
   const insights: string[] = []
-  // Même échelle que les cartes du haut : quand l'affichage est en euros
-  // d'aujourd'hui, les montants cités sont déflatés (audit v5.2.2).
-  // NOTE : la déflation est UNIFORME par ligne (real/nominal identique pour
-  // toutes les colonnes) → comparer interestsNom/investedNom en nominal ou en
-  // réel donne le même résultat ; on ne déflate que l'affichage du montant.
   const interests = inputs.showReal ? lastRow.interestsNom * deflationFactor(lastRow) : lastRow.interestsNom
   if (lastRow.interestsNom > lastRow.investedNom) {
     insights.push(
@@ -43,13 +37,6 @@ export function AIInsightCard({ rows, inputs, kpis, uiMode = "debutant" }: AIIns
       }),
     )
   }
-  // Le XIRR est un taux NOMINAL NET DE FRAIS : le qualifier de « brut » ou de
-  // « réel » le confondait avec le taux appliqué ou la carte « Après
-  // inflation » (audit v5.6.2 + v6.6). Depuis que la courbe lissée applique le
-  // SCÉNARIO choisi (v6.4), la référence honnête est le taux brut du scénario
-  // courant (prudent 5,99 / central 8,22 / optimiste 10,07) — pas la moyenne
-  // arithmétique 10,07 %, qui donnait « sous la référence » même en scénario
-  // central (l'écart 8,22 → 7,95 vient des frais, pas d'une sous-performance).
   const effectiveReturn = kpis.xirr > 0 ? kpis.xirr : kpis.cagr
   const historical = getHistoricalDataset(inputs.historicalIndex)
   const scenarioRate =
@@ -60,12 +47,7 @@ export function AIInsightCard({ rows, inputs, kpis, uiMode = "debutant" }: AIIns
         : historical.compoundedReturn) * 100
   const scenarioLabel = { prudent: "Prudent", central: "Central", optimiste: "Optimiste" }[inputs.returnScenario]
   const gap = Math.abs(effectiveReturn - scenarioRate)
-  // Même précision que les cartes « Statistiques clés » (2 décimales, audit
-  // v6.6) : avant, « 7,95 » s'affichait « 8,0 » — un taux différent du visible
-  // pour le même concept.
   const fmt2 = (r: number): string => fmtDecimal(r, 2)
-  // Le terme « XIRR » est réservé au mode Avancé (audit) ; en Débutant, on
-  // dit « rendement annuel (versements inclus) » — même chiffre, sans jargon.
   const returnLabel = tr(
     uiMode === "avance"
       ? "(XIRR après frais, avant inflation, versements inclus)"

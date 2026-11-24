@@ -8,8 +8,6 @@ import type { YearRow } from "../../types"
 
 interface CashflowCalendarProps {
   rows: YearRow[]
-  /** Affichage en euros d'aujourd'hui : les flux sont déflatés (même échelle
-   *  que les cartes du haut — audit v5.2.2). */
   showReal?: boolean
 }
 
@@ -25,12 +23,6 @@ interface FlowLine {
 export function CashflowCalendar({ rows, showReal = false }: CashflowCalendarProps) {
   const { tr, lang, fmtCompact } = useLang()
   const [open, setOpen] = useState(false)
-  // Le capital initial est un flux de départ que les lignes annuelles
-  // n'incluent pas : sans lui, le total « Versements » du calendrier différait
-  // de la carte « Total épargné » (qui compte investiNom = capital initial +
-  // épargne mensuelle). La ligne « Capital initial » réconcilie les deux et
-  // remplace la ligne de base redondante (année 0 : zéro flux, zéro croissance)
-  // (audit v5.6.3 — BUG #6).
   const initialCapital =
     rows.length > 0 ? Math.max(0, (rows[0]?.investedNom ?? 0) - (rows[0]?.annualContribution ?? 0)) : 0
   const flows: FlowLine[] = [
@@ -40,17 +32,12 @@ export function CashflowCalendar({ rows, showReal = false }: CashflowCalendarPro
     ...rows
       .filter(r => r.year > 0)
       .map(r => {
-        // Déflation PAR ANNÉE : chaque flux est converti avec le facteur de
-        // l'année où il a eu lieu (real/nominal de cette ligne), pas un facteur
-        // unique de fin de projection.
         const factor = showReal ? deflationFactor(r) : 1
         return {
           year: r.year,
           date: r.date,
           versements: r.annualContribution * factor,
           frais: r.fees * factor,
-          // Impôts de LIQUIDATION (exit tax = nominal − taxNet), MÊME base que la
-          // carte « Impôts », le camembert, le graphique et le panneau fiscal.
           impots: Math.max(0, r.nominal - r.taxNet) * factor,
           net: r.taxNet * factor,
         }
@@ -111,9 +98,6 @@ export function CashflowCalendar({ rows, showReal = false }: CashflowCalendarPro
               </thead>
               <tbody>
                 {flows.map((row, i) => (
-                  /* M16 — zéros en neutre (le rouge ne signale que des frais/
-                      impôts réellement payés) + montants alignés à droite +
-                      zebra léger. */
                   <tr
                     key={`${row.year}-${i}`}
                     className="border-b border-border/30 hover:bg-glass transition-colors odd:bg-glass/40"

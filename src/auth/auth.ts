@@ -1,12 +1,3 @@
-/**
- * Comptes & sessions — logique pure, storage injectable (testable en node
- * comme en jsdom, utilisable dans le navigateur via `browserStorage`).
- *
- * Contrat de sécurité : les mots de passe ne sont JAMAIS stockés en clair —
- * uniquement `sha256(salt:password)` (voir hash.ts). Les comptes vivent dans
- * localStorage sous `snowball_v6_accounts`, la session sous
- * `snowball_v6_session`. Aucune donnée ne quitte l'appareil (100 % local).
- */
 import { generateSalt, generateToken, hashPassword } from "./hash"
 
 export interface UserAccount {
@@ -24,7 +15,6 @@ export interface AuthSession {
   createdAt: number
 }
 
-/** Contrat de stockage minimal — `browserStorage` en prod, mémoire dans les tests. */
 export interface AuthStorage {
   getItem(key: string): string | null
   setItem(key: string, value: string): void
@@ -34,7 +24,6 @@ export interface AuthStorage {
 export const ACCOUNTS_KEY = "snowball_v6_accounts"
 export const SESSION_KEY = "snowball_v6_session"
 
-/** Adapter localStorage (tolérant aux quotas / modes privés). */
 export const browserStorage: AuthStorage = {
   getItem: key => {
     try {
@@ -59,7 +48,6 @@ export const browserStorage: AuthStorage = {
   },
 }
 
-/** Storage mémoire (tests unitaires). */
 export function memoryStorage(): AuthStorage {
   const map = new Map<string, string>()
   return {
@@ -73,16 +61,12 @@ export function memoryStorage(): AuthStorage {
   }
 }
 
-// ─── Validation ──────────────────────────────────────────────────────────────
-
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
-/** Normalise un email : minuscules + espaces retirés (unicité des comptes). */
 export function normalizeEmail(email: string): string {
   return email.trim().toLowerCase()
 }
 
-/** Renvoie un message d'erreur, ou null si l'email est valide. */
 export function validateEmail(email: string): string | null {
   if (!email.trim()) return "L'adresse email est requise."
   if (email.length > 254) return "Cette adresse email est trop longue."
@@ -90,7 +74,6 @@ export function validateEmail(email: string): string | null {
   return null
 }
 
-/** Renvoie un message d'erreur, ou null si le mot de passe est valide. */
 export function validatePassword(password: string): string | null {
   if (!password) return "Le mot de passe est requis."
   if (password.length < 8) return "Au moins 8 caractères."
@@ -99,14 +82,11 @@ export function validatePassword(password: string): string | null {
   return null
 }
 
-/** Renvoie un message d'erreur, ou null si le nom est valide. */
 export function validateName(name: string): string | null {
   if (!name.trim()) return "Votre nom est requis."
   if (name.trim().length > 60) return "60 caractères maximum."
   return null
 }
-
-// ─── Accès aux données ───────────────────────────────────────────────────────
 
 function readAccounts(storage: AuthStorage): UserAccount[] {
   const raw = storage.getItem(ACCOUNTS_KEY)
@@ -132,8 +112,6 @@ export function getAccount(storage: AuthStorage, userId: string): UserAccount | 
   return readAccounts(storage).find(a => a.id === userId) ?? null
 }
 
-// ─── Cycle de vie ────────────────────────────────────────────────────────────
-
 export type AuthResult = { ok: true; account: UserAccount; session: AuthSession } | { ok: false; error: string }
 
 interface CredentialsInput {
@@ -142,7 +120,6 @@ interface CredentialsInput {
   password: string
 }
 
-/** Crée un compte puis ouvre une session (inscription = connexion immédiate). */
 export function register(storage: AuthStorage, input: CredentialsInput): AuthResult {
   const nameValue = input.name ?? ""
   const nameError = validateName(nameValue)
@@ -173,7 +150,6 @@ export function register(storage: AuthStorage, input: CredentialsInput): AuthRes
   return { ok: true, account, session }
 }
 
-/** Ouvre une session si les identifiants sont corrects (message volontairement générique). */
 export function login(storage: AuthStorage, input: CredentialsInput): AuthResult {
   const emailError = validateEmail(input.email)
   if (emailError) return { ok: false, error: emailError }
@@ -193,14 +169,12 @@ export function logout(storage: AuthStorage): void {
   storage.removeItem(SESSION_KEY)
 }
 
-/** Restaure la session persistée ; null si absente, invalide ou compte supprimé. */
 export function getSession(storage: AuthStorage): AuthSession | null {
   const raw = storage.getItem(SESSION_KEY)
   if (!raw) return null
   try {
     const session = JSON.parse(raw) as AuthSession
     if (!session || typeof session.userId !== "string") return null
-    // Un compte supprimé ailleurs invalide la session (jamais de session orpheline).
     if (!getAccount(storage, session.userId)) {
       storage.removeItem(SESSION_KEY)
       return null
@@ -211,7 +185,6 @@ export function getSession(storage: AuthStorage): AuthSession | null {
   }
 }
 
-/** Change le mot de passe après vérification de l'actuel. */
 export function changePassword(
   storage: AuthStorage,
   input: { userId: string; currentPassword: string; newPassword: string },
@@ -236,7 +209,6 @@ export function changePassword(
   return { ok: true }
 }
 
-/** Supprime le compte (vérification du mot de passe) + sa session. */
 export function deleteAccount(
   storage: AuthStorage,
   input: { userId: string; password: string },

@@ -1,6 +1,3 @@
-// Vercel Serverless Function — webhook Stripe (vérification de signature).
-// Variable requise : STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET.
-
 import Stripe from "stripe"
 
 export const config = { api: { bodyParser: false } }
@@ -37,8 +34,6 @@ export default async function handler(req: any, res: any): Promise<void> {
     return
   }
 
-  // À compléter quand la base Supabase est en place : mettre à jour le plan
-  // de l'utilisateur selon event.type (checkout.session.completed, etc.).
   // eslint-disable-next-line no-console
   console.log("stripe webhook received:", event.type)
 

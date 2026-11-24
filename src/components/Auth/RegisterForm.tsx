@@ -7,10 +7,6 @@ import { useLang } from "../../i18n"
 import { navigateTo } from "../../router"
 import { TextField } from "./fields"
 
-/**
- * Inscription — validation par champ (nom, email, force du mot de passe,
- * confirmation), erreur doublon inline, session ouverte puis route #/app.
- */
 export function RegisterForm() {
   const { tr } = useLang()
   const [name, setName] = useState("")
@@ -33,7 +29,6 @@ export function RegisterForm() {
     setGeneralError(null)
     const result = register(browserStorage, { name, email, password })
     if (!result.ok) {
-      // L'erreur peut porter sur l'email (doublon) ou la force du mot de passe.
       setErrors(prev => ({ ...prev, email: result.error.includes("email") ? tr(result.error) : undefined }))
       setGeneralError(result.error.includes("email") ? null : tr(result.error))
       return

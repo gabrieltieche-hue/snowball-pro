@@ -7,7 +7,6 @@ import { useLang } from "../../i18n"
 import { navigateTo } from "../../router"
 import { TextField } from "./fields"
 
-/** Connexion — erreurs inline en français, session persistée puis route #/app. */
 export function LoginForm() {
   const { tr } = useLang()
   const [email, setEmail] = useState("")

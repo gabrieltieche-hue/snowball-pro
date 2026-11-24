@@ -1,8 +1,3 @@
-// Génère les assets iOS natifs (App Store) à partir de la même identité que
-// les icônes web (boule dorée sur fond #12100e) :
-//   - AppIcon 1024×1024 (sans transparence ni coins arrondis : iOS masque lui-même)
-//   - Splash 2732×2732 (fond sombre plein + boule centrée, scaleAspectFill)
-// Usage : node scripts/generate-ios-assets.mjs
 import { deflateSync, crc32 } from "node:zlib"
 import { writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
@@ -22,15 +17,10 @@ function chunk(type, data) {
   return Buffer.concat([length, typeBuf, data, crcBuf])
 }
 
-const BG = [0x12, 0x10, 0x0e] // #12100e
-const BALL_TOP = [0xe8, 0xcd, 0x7a] // reflet
-const BALL_BASE = [0xd4, 0xb4, 0x37] // dégradé or (haut → bas)
+const BG = [0x12, 0x10, 0x0e]
+const BALL_TOP = [0xe8, 0xcd, 0x7a]
+const BALL_BASE = [0xd4, 0xb4, 0x37]
 
-/**
- * Boule dorée centrée (même géométrie que scripts/generate-icons.mjs, sans le
- * masque arrondi ni la transparence). `ss` = sur-échantillonnage (2×2 lisse,
- * 1× rapide pour le splash où l'aliasing est invisible).
- */
 function makeBallImage(size, ss) {
   const raw = Buffer.alloc(size * (size * 4 + 1))
   let offset = 0
@@ -47,7 +37,6 @@ function makeBallImage(size, ss) {
     const dy = y - cy
     const inBall = dx * dx + dy * dy <= r2
     if (inBall) {
-      // Reflet en haut à gauche
       const hdx = x - reflectX
       const hdy = y - reflectY
       if (hdx * hdx + hdy * hdy <= reflectR2) return BALL_TOP
@@ -58,7 +47,7 @@ function makeBallImage(size, ss) {
   }
 
   for (let y = 0; y < size; y++) {
-    raw[offset++] = 0 // filtre None
+    raw[offset++] = 0
     for (let x = 0; x < size; x++) {
       if (ss === 1) {
         const [r_, g, b] = sample(x, y)
@@ -88,8 +77,8 @@ function makeBallImage(size, ss) {
   const ihdr = Buffer.alloc(13)
   ihdr.writeUInt32BE(size, 0)
   ihdr.writeUInt32BE(size, 4)
-  ihdr[8] = 8 // bit depth
-  ihdr[9] = 6 // RGBA
+  ihdr[8] = 8
+  ihdr[9] = 6
   const idat = deflateSync(raw)
   return Buffer.concat([
     Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
@@ -99,14 +88,10 @@ function makeBallImage(size, ss) {
   ])
 }
 
-// AppIcon 1024×1024 — 2×2 lissé (icône visible sur l'écran d'accueil).
 const appIcon = makeBallImage(1024, 2)
 writeFileSync(APP_ICON_PATH, appIcon)
 console.log(`AppIcon 1024×1024 → ${APP_ICON_PATH} (${appIcon.length} octets)`)
 
-// Splash 2732×2732 — 1× (image d'accueil, aliasing invisible, génération ~10×
-// plus rapide que 2×2 sur 7,5 Mpx). Boule centrée à 30 % du rayon : le centre
-// de l'image n'est jamais rogné par scaleAspectFill (même en paysage).
 const splash = makeBallImage(2732, 1)
 for (const name of ["splash-2732x2732.png", "splash-2732x2732-1.png", "splash-2732x2732-2.png"]) {
   writeFileSync(join(SPLASH_DIR, name), splash)

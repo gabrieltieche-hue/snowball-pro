@@ -1,9 +1,5 @@
 import type { SavedSnapshot, SimulationInputs, YearRow } from "../types"
 
-// 30 (v7) : la limite basse de 8 était pensée pour des « captures » manuelles ;
-// depuis v7 la même liste sert de bibliothèque « Mes simulations » (chaque
-// simulation créée par le wizard y est ajoutée) — une limite de 8 ferait
-// disparaître silencieusement les plus anciennes.
 export const SNAPSHOT_LIMIT = 30
 export const SNAPSHOT_STORAGE_KEY = "snowball_v5_snapshots"
 export const V41_STATE_KEY = "snowball_pro_v41_state"

@@ -1,10 +1,3 @@
-/**
- * Client Supabase **optionnel**.
- *
- * Rien ne casse si les variables d'environnement sont absentes : l'app reste
- * 100 % locale. La synchro cloud n'est activée que quand le wizard de setup
- * a rempli `VITE_SUPABASE_URL` + `VITE_SUPABASE_ANON_KEY`.
- */
 import { createClient, type SupabaseClient } from "@supabase/supabase-js"
 
 let cached: SupabaseClient | null | undefined

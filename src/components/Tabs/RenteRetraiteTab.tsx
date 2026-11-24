@@ -100,7 +100,6 @@ interface RenteRetraiteTabProps {
   isStale?: boolean
   running?: boolean
   progress?: number
-  /** Mode Débutant / Avancé (audit) : masque les notions techniques (Guyton–Klinger…). */
   uiMode?: UiMode
 }
 
@@ -122,18 +121,12 @@ export function RenteRetraiteTab({
   const selectedModel = WITHDRAWAL_MODELS.find(m => m.id === inputs.withdrawalModel) ?? WITHDRAWAL_MODELS[0]
   const envelopeLabel = ENVELOPE_CONFIGS.find(e => e.id === inputs.envelope)?.shortLabel ?? "BRUT"
   const { tr, lang, fmtCurrency } = useLang()
-  // Profil (paquet 3) : un repère d'âge dans l'en-tête quand le profil est
-  // renseigné — « retraite à X ans, fin de rente à Y ans ».
   const retirementAgeInfo =
     inputs.ageRetirement > inputs.ageNow
       ? `${tr("{n} ans au départ de la retraite", { n: inputs.ageRetirement })} · ${tr("{n} ans à la fin de la rente", {
           n: inputs.ageRetirement + inputs.retirementYears,
         })}`
       : null
-  // Le pire repli pic→creux du vivier réellement rejoué (56 ou 100 ans selon
-  // l'option), comparé à la tolérance du profil : le verdict « trop risqué »
-  // ne dépend que des inputs → il s'affiche en BANDEAU EN HAUT de l'onglet,
-  // pas seulement au bas des résultats (audit).
   const worstDrawdown = useMemo(() => {
     const pool = getHistoricalPool(inputs.historicalIndex, inputs.extendedHistory)
     let cap = 1
@@ -148,7 +141,6 @@ export function RenteRetraiteTab({
   }, [inputs.historicalIndex, inputs.extendedHistory])
   const exceedsRisk = worstDrawdown > inputs.maxDrawdownTolerance
 
-  // Rente mensuelle estimée (avant simulation Monte-Carlo) — affichage instantané
   const estimatedMonthly = useMemo(() => {
     if (inputs.withdrawalModel === "custom") {
       return Math.max(0, inputs.withdrawalFixed)
@@ -156,7 +148,6 @@ export function RenteRetraiteTab({
     return (startingCapital * selectedModel.rate) / 12
   }, [inputs.withdrawalModel, inputs.withdrawalFixed, startingCapital, selectedModel.rate])
 
-  // Note de transparence sur le krach paramétrable, affichée avec les résultats
   const crisisNote = inputs.crisisScenario
     ? tr("Un krach de −{pct} % frappe chaque scénario en année {year} de la retraite (partir en période difficile).", {
         pct: Math.round(inputs.crisisIntensity * 100),
@@ -164,8 +155,6 @@ export function RenteRetraiteTab({
       })
     : null
 
-  // Les stress tests historiques sont repliés par défaut : ils ne s'imposent
-  // plus à chaque visite, on les ouvre à la demande (v5.6.0).
   const [stressOpen, setStressOpen] = useState(false)
 
   return (
@@ -710,10 +699,6 @@ export function RenteRetraiteTab({
   )
 }
 
-// ───────────────────────────────────────────────────────────
-// Sous-composants
-// ───────────────────────────────────────────────────────────
-
 function fmtPercent(v: number, lang: Lang = "fr"): string {
   return `${fmtDecimal(v * 100, 1, lang).replace(/,0$/, "")} %`
 }
@@ -722,7 +707,6 @@ function fmtPct(v: number, locale = "fr-FR"): string {
   return `${v.toLocaleString(locale, { maximumFractionDigits: 1 })} %`
 }
 
-/** Rail de curseur « rempli » (même langage que SliderInput). */
 function rangeFill(value: number, min: number, max: number, color: string) {
   const pct = Math.min(100, Math.max(0, ((value - min) / (max - min || 1)) * 100))
   return {
@@ -757,30 +741,20 @@ function ResultsSection({
   const finalSurvival = finalMedian > 0
   const success = survival >= 85
   const [showGuide, setShowGuide] = useState(false)
-  // Mobile (v6.23) : les explications secondaires sont repliées derrière un
-  // bouton — le verdict, les KPI et le graphique restent visibles d'emblée.
   const [detailsOpen, setDetailsOpen] = useState(false)
   const chartRef = useChartA11y(tr("Votre capital pendant la retraite — P10, P50 et P90"))
   const coarse = useIsCoarsePointer()
 
-  // Paquet 2 — rente nette : retraits nets moyens par mois sur toute la
-  // retraite (moyenne des années 1..N, divisée par 12).
   const netMonthly =
     decumResult.withdrawalsNet.slice(1).reduce((s, v) => s + v, 0) /
       Math.max(1, decumResult.withdrawalsNet.length - 1) /
       12 || 0
-  // Même moyenne sur l'échelle RÉELLE (euros du départ de la retraite) puis
-  // ramenée en EUROS D'AUJOURD'HUI par le facteur de déflation de
-  // l'accumulation (lastRow.real/nominal) : la comparaison avec des dépenses
-  // exprimées en euros d'aujourd'hui devient cohérente (audit).
   const netMonthlyReal =
     decumResult.withdrawalsNetReal.slice(1).reduce((s, v) => s + v, 0) /
       Math.max(1, decumResult.withdrawalsNetReal.length - 1) /
       12 || 0
   const accumulationDeflation = lastRow && lastRow.nominal > 0 ? lastRow.real / lastRow.nominal : 1
   const netMonthlyToday = netMonthlyReal * accumulationDeflation
-  // Couverture des dépenses de retraite : rente nette (en euros d'aujourd'hui)
-  // + autres pensions vs dépenses prévues (paquet 3).
   const retirementIncome = netMonthlyToday + inputs.otherPensions
   const coverage =
     inputs.retirementExpenses > 0 ? Math.round((retirementIncome / inputs.retirementExpenses) * 100) : null
@@ -1342,12 +1316,6 @@ function EmptyState({ hasAccumulation }: { hasAccumulation: boolean }) {
   )
 }
 
-// ───────────────────────────────────────────────────────────
-// Stress tests déterministes — « et si vous partiez en pleine
-// crise ? »  Les trois périodes noires du passé sont rejouées
-// telles quelles (aucun hasard) : on voit ce que la rente
-// devient vraiment quand le départ tombe pile dessus.
-// ───────────────────────────────────────────────────────────
 function StressTestsSection({
   inputs,
   startingCapital,

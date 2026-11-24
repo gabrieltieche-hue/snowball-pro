@@ -9,18 +9,10 @@ interface TerminalHistogramProps {
   mean: number
   median: number
   format: (v: number) => string
-  /** La 1re classe (0 €) représente les cas de ruine (décaissement). */
   highlightRuin?: boolean
-  /** Libellé pédagogique sous l'axe (ex : « 0 € = capital épuisé »). */
   leftNote?: string
 }
 
-/**
- * Histogramme des issues terminales : rend VISIBLE la « fat tail » que trois
- * lignes de percentiles cachent (P90 à 4× la médiane). Chaque barre est une
- * classe de capital final ; la médiane et la moyenne sont repérées par des
- * lignes verticales — l'écart entre les deux EST la dissymétrie du modèle.
- */
 export function TerminalHistogram({
   bins,
   mean,
@@ -36,9 +28,6 @@ export function TerminalHistogram({
   const maxCount = Math.max(...bins.map(b => b.count))
   const total = bins.reduce((s, b) => s + b.count, 0)
   const xMax = bins[bins.length - 1]?.high ?? 1
-  // Repères positionnés sur la même échelle √ que les classes du moteur
-  // (buildTerminalHistogram) : sans cela, médiane/moyenne seraient mal
-  // alignées avec les barres sur une distribution à queue droite.
   const posOf = (v: number) => Math.min(100, Math.max(0, Math.sqrt(v / xMax) * 100))
   const modalBin = bins.reduce((a, b) => (b.count > (a?.count ?? 0) ? b : a), bins[0])
   const ariaSummary = tr(
@@ -69,11 +58,6 @@ export function TerminalHistogram({
           const isRuin = highlightRuin && bin.low === 0
           const isHovered = hovered === i
           return (
-            /* CORRECTIF v5.6.1 : l'ancien wrapper « flex-1 » sans hauteur
-               définie laissait la barre (height: X%) sans parent mesurable →
-               0 px de haut, seules les lignes médiane/moyenne s'affichaient
-               (« 2 barres »). Le wrapper s'étire maintenant sur toute la
-               hauteur et aligne la barre en bas (items-end). */
             <div
               key={i}
               aria-hidden

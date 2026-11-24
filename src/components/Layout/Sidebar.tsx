@@ -33,18 +33,12 @@ import type { ValidationError } from "../../engine"
 import type { SavedSnapshot, SimulationInputs, YearRow } from "../../types"
 import type { UiMode } from "../../utils/uiMode"
 
-// Perte maximale acceptée associée à chaque profil de risque (audit) : le
-// choix du profil modifie RÉELLEMENT le verdict « plan trop risqué » de
-// l'onglet Rente (au lieu de n'être qu'une étiquette).
 const RISK_TOLERANCE_DEFAULTS: Record<SimulationInputs["riskTolerance"], number> = {
   prudent: 0.2,
   equilibre: 0.35,
   audacieux: 0.5,
 }
 
-// Sections de réglages : UNE source de vérité pour le rail replié (icônes +
-// libellés) et les titres des accordéons dépliés — impossible qu'ils
-// divergent.
 const SECTIONS = [
   { id: "epargne", label: "Votre épargne", icon: Coins },
   { id: "pourquoi", label: "Pourquoi ces chiffres ?", icon: HelpCircle },
@@ -55,10 +49,6 @@ const SECTIONS = [
 ] as const
 type SectionId = (typeof SECTIONS)[number]["id"]
 
-// Ouverture par défaut : « Votre épargne » ouvert, le reste replié (mêmes
-// défauts qu'avant). L'état vit dans Sidebar (et non dans chaque
-// CollapsibleSection) pour que le rail puisse ouvrir une section « à
-// distance » quand on clique son icône.
 const DEFAULT_OPEN: Record<SectionId, boolean> = {
   epargne: true,
   pourquoi: false,
@@ -77,20 +67,9 @@ interface SidebarProps {
   onLoadSnapshot: (id: string) => void
   onRemoveSnapshot: (id: string) => void
   updateInput: <K extends keyof SimulationInputs>(key: K, value: SimulationInputs[K]) => void
-  /** Mode Débutant / Avancé (audit) : masque PFU, TMI et la formule de Fisher. */
   uiMode?: UiMode
-  /**
-   * Repli du panneau (v6.2) : l'état vit dans App — c'est App qui resserre la
-   * grille (380 px → rail 76 px) pour rendre la largeur au contenu.
-   */
   collapsed: boolean
   onToggleCollapsed: () => void
-  /**
-   * « Corriger l'erreur » (refonte header) : quand App le pose, la sidebar
-   * ouvre la section du champ, déplie le rail si besoin, scrolle jusqu'au
-   * champ et le met au focus. `nonce` force la réaction même pour un même
-   * champ demandé deux fois de suite.
-   */
   focusRequest?: { field: keyof SimulationInputs; nonce: number } | null
 }
 
@@ -110,15 +89,9 @@ export function Sidebar({
 }: SidebarProps) {
   const { tr, fmtCurrency, fmtDecimal, fmtTaxPercent } = useLang()
   const lastRow = rows[rows.length - 1]
-  // Les deux échelles sont TOUJOURS affichées côte à côte : le montant qui
-  // sera sur le compte (euros courants) et son pouvoir d'achat en euros
-  // d'aujourd'hui. Le toggle ne fait plus que choisir laquelle est mise en
-  // avant — il ne cache plus jamais la valeur du compte (demande utilisateur).
   const displayNominal = lastRow ? lastRow.nominal : 0
   const displayReal = lastRow ? lastRow.real : 0
   const historical = getHistoricalDataset(inputs.historicalIndex)
-  // Règles fiscales de l'année des inputs (défaut : année courante) — tous les
-  // taux affichés ici en dérivent, aucun chiffre codé en dur (v6, taxRules.ts).
   const rules = getTaxRules(inputs.taxYear)
 
   const validationErrors = validateInputs(inputs)
@@ -126,8 +99,6 @@ export function Sidebar({
     validationErrors.find(e => e.field === field && e.severity === "error")
   const fieldWarning = (field: keyof SimulationInputs): ValidationError | undefined =>
     validationErrors.find(e => e.field === field && e.severity === "warning")
-  // Messages localisés : le moteur reste en français (tests intacts), la
-  // traduction a lieu à l'affichage (i18n v6.12.0).
   const fieldErrorMsg = (field: keyof SimulationInputs): string | undefined => {
     const e = fieldError(field)
     return e ? tr(e.message) : undefined
@@ -137,13 +108,9 @@ export function Sidebar({
     return w ? tr(w.message) : undefined
   }
 
-  // Ouverture des sections, pilotée par Sidebar (cf. DEFAULT_OPEN).
   const [openSections, setOpenSections] = useState<Record<SectionId, boolean>>(DEFAULT_OPEN)
   const toggleSection = (id: SectionId) => setOpenSections(s => ({ ...s, [id]: !s[id] }))
 
-  // « Corriger l'erreur » : la demande vient du header (icône ⚠) ou du bandeau
-  // d'erreur. On réutilise le geste de revealSection (ouvrir + déplier +
-  // scroller) en ciblant l'input du champ lui-même quand il en a un.
   useEffect(() => {
     if (!focusRequest) return
     const { field } = focusRequest
@@ -151,8 +118,6 @@ export function Sidebar({
     if (!section) return
     setOpenSections(s => ({ ...s, [section]: true }))
     if (collapsed) onToggleCollapsed()
-    // double rAF : laisser l'ouverture de section se rendre avant de mesurer
-    // la position ; try/catch : jsdom n'implémente pas scrollIntoView.
     const raf: (cb: () => void) => void =
       typeof window.requestAnimationFrame === "function"
         ? window.requestAnimationFrame.bind(window)
@@ -177,14 +142,9 @@ export function Sidebar({
     })
   }, [focusRequest, collapsed, onToggleCollapsed])
 
-  // Rail replié : cliquer l'icône d'une catégorie déplie la sidebar ET ouvre
-  // la section, puis l'amène dans la vue (même geste qu'une navigation
-  // ChatGPT : clic dans le rail → le contenu ciblé apparaît).
   const revealSection = (id: SectionId) => {
     setOpenSections(s => ({ ...s, [id]: true }))
     if (collapsed) onToggleCollapsed()
-    // double rAF : laisser le fondu d'entrée démarrer avant de mesurer la
-    // position ; try/catch : jsdom n'implémente pas scrollIntoView.
     const raf: (cb: () => void) => void =
       typeof window.requestAnimationFrame === "function"
         ? window.requestAnimationFrame.bind(window)
@@ -201,8 +161,6 @@ export function Sidebar({
               /* jsdom : scrollIntoView non implémenté */
             }
           }
-          // Clavier : le focus suit la navigation (sinon il tombe sur <body>
-          // après le remontage du rail) — preventScroll, le scroll est déjà fait.
           el.querySelector<HTMLElement>("button")?.focus({ preventScroll: true })
         }
       })
@@ -213,13 +171,9 @@ export function Sidebar({
     <aside
       className={cn(
         "glass rounded-3xl shadow-premium",
-        // Rail replié : pas de overflow-hidden (les tooltips débordent à
-        // droite) ni de fond à rogner ; sticky sur desktop pour que le rail
-        // reste visible pendant le scroll (comme ChatGPT), z-30 pour
-        // passer au-dessus du contenu principal.
         collapsed
           ? "p-3 z-30 lg:sticky lg:top-24"
-          : // Déplié : overflow-hidden rogne le contenu sur les coins arrondis.
+          :
             "p-5 sm:p-6 overflow-hidden",
       )}
     >
@@ -774,8 +728,6 @@ export function Sidebar({
               <SegmentedControl
                 value={inputs.riskTolerance}
                 onChange={v => {
-                  // Le profil modifie RÉELLEMENT le verdict de risque : changer
-                  // de profil recalibre la perte maximale acceptée (audit).
                   updateInput("riskTolerance", v)
                   updateInput("maxDrawdownTolerance", RISK_TOLERANCE_DEFAULTS[v])
                 }}
@@ -853,12 +805,6 @@ export function Sidebar({
   )
 }
 
-/**
- * Section pliable pilotée par Sidebar (rail) : enveloppe la section d'un
- * ancrage de scroll (`sidebar-section-<id>`) — quand on déplie depuis le
- * rail, revealSection amène la section dans la vue (scroll-mt : sous
- * l'en-tête sticky).
- */
 function RailSection({
   id,
   title,
@@ -883,11 +829,6 @@ function RailSection({
   )
 }
 
-/**
- * Infobulle du rail replié (desktop uniquement) : le rail est vertical sur
- * lg, la bulle s'ouvre à droite de l'icône — comme ChatGPT. Masquée sur
- * mobile (rail horizontal) où le `title` natif du bouton prend le relais.
- */
 function RailTip({ children }: { children: ReactNode }) {
   return (
     <span

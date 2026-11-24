@@ -1,5 +1,3 @@
-// Génère public/icon-192.png et public/icon-512.png (PNG RGBA, zlib natif Node).
-// Usage : node scripts/generate-icons.mjs
 import { deflateSync, crc32 } from "node:zlib"
 import { writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
@@ -33,18 +31,15 @@ function pixel(x, y, size) {
   const dy = y - cy
   const inBall = dx * dx + dy * dy <= r * r
 
-  // Ombre douce sous la boule
   const sdy = y - (cy + size * 0.06)
   if (!inBall && dx * dx + sdy * sdy <= r * r * 1.04) return [0x0a, 0x09, 0x08, 190]
 
   if (inBall) {
-    // Reflet en haut à gauche
     const hx = cx - r * 0.42
     const hy = cy - r * 0.42
     const hdx = x - hx
     const hdy = y - hy
     if (hdx * hdx + hdy * hdy <= (r * 0.3) ** 2) return [0xe8, 0xcd, 0x7a, 255]
-    // Dégradé doré (plus sombre vers le bas)
     const t = Math.min(1, Math.max(0, (y - (cy - r)) / (2 * r)))
     return [Math.round(0xd4 - 0x12 * t), Math.round(0xb4 - 0x1c * t), 0x37, 255]
   }
@@ -55,9 +50,9 @@ function pixel(x, y, size) {
 function makeIcon(size) {
   const raw = Buffer.alloc(size * (size * 4 + 1))
   let offset = 0
-  const ss = 4 // sur-échantillonnage 2x2
+  const ss = 4
   for (let y = 0; y < size; y++) {
-    raw[offset++] = 0 // filtre None
+    raw[offset++] = 0
     for (let x = 0; x < size; x++) {
       let r = 0
       let g = 0
@@ -81,8 +76,8 @@ function makeIcon(size) {
   const ihdr = Buffer.alloc(13)
   ihdr.writeUInt32BE(size, 0)
   ihdr.writeUInt32BE(size, 4)
-  ihdr[8] = 8 // bit depth
-  ihdr[9] = 6 // RGBA
+  ihdr[8] = 8
+  ihdr[9] = 6
   const idat = deflateSync(raw)
   return Buffer.concat([
     Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),

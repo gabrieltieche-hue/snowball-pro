@@ -6,16 +6,6 @@ const H = 210
 const PAD = { top: 16, right: 16, bottom: 22, left: 16 }
 const EASE: [number, number, number, number] = [0.16, 1, 0.3, 1]
 
-/**
- * Courbe de la démo « retraite en pleine crise » (5.3) : le capital restant
- * année après année, calculé par le VRAI moteur de décaissement
- * (`runStressTest` — rendements réels contigus, retraits, garde-fous).
- *
- * Tracé or + aire dégradée, ligne pointillée « capital de départ », pastille
- * rouge au pire point et pastille or à la fin de la fenêtre rejouée. Le dessin
- * s'anime à chaque changement (année ou capital) ; en test (framer-motion
- * mocké) le tracé est statique, la logique reste testable.
- */
 export function RetirementChart({
   path,
   startYear,

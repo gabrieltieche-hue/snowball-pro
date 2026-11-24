@@ -10,19 +10,11 @@ export interface ScenarioPatchResult {
   target: ScenarioId
 }
 
-/**
- * Résout la cible d'une modification : en mode comparaison, les éditions
- * du panneau vont au scénario B ; sinon au scénario A.
- */
 export function resolveScenarioTarget(comparing: boolean, explicit: ScenarioId | null): ScenarioId {
   if (explicit) return explicit
   return comparing ? "B" : "A"
 }
 
-/**
- * Applique un patch au bon scénario sans jamais écraser l'autre.
- * Retourne le nouvel état et la cible effective (pour l'historique).
- */
 export function applyScenarioPatch(
   state: ScenarioState,
   patch: Partial<SimulationInputs>,
@@ -37,10 +29,6 @@ export function applyScenarioPatch(
   return { state: { A: { ...state.A, ...patch }, B: state.B }, target }
 }
 
-/**
- * Entre en mode comparaison : fige A et réinitialise B DEPUIS A. Un ancien B
- * mémorisé (localStorage) serait obsolète — repartir de A évite les surprises.
- */
 export function enterComparison(state: ScenarioState): ScenarioState {
   return {
     A: { ...state.A },
@@ -48,7 +36,6 @@ export function enterComparison(state: ScenarioState): ScenarioState {
   }
 }
 
-/** Quitte le mode comparaison : A reprend la main, B reste mémorisé. */
 export function exitComparison(state: ScenarioState): ScenarioState {
   return { A: state.A, B: state.B }
 }

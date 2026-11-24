@@ -24,7 +24,6 @@ interface SimulatorTabProps {
   rows: YearRow[]
   inputs: SimulationInputs
   darkMode: boolean
-  /** Mode Débutant / Avancé (audit) : transmis aux panneaux techniques. */
   uiMode?: UiMode
 }
 
@@ -34,19 +33,6 @@ export function SimulatorTab({ rows, inputs, darkMode, uiMode = "debutant" }: Si
   const milestones = useMemo(() => computeMilestones(rows), [rows])
   const [tableOpen, setTableOpen] = useState(false)
 
-  /* Entonnoir v6 (refonte hiérarchique) : le résultat d'abord, l'analyse
-     ensuite, les détails techniques repliés par défaut.
-       1. Héro — « le nombre magique » + décomposition épargne / croissance
-       2. 4 cartes de synthèse (SummaryStats, rétrogradé derrière le héro)
-       3. Le graphique principal
-       4. L'insight (« d'où vient votre argent ») — avant, noyé en bas
-       5. Statistiques clés + jalons / frais (toujours visibles)
-       6. Détails repliés par défaut : graphiques détaillés, fiscalité,
-          méthodologie, calendrier, tableau annuel
-
-     Le choix du scénario de rendement (prudent / central / optimiste) vit
-     désormais dans les réglages « Votre épargne » (v6.4.1) : le héro ouvre
-     la vue, sans sélecteur qui gâche le résultat. */
   return (
     <div className="space-y-5 animate-fade-in">
       {/* Cible de la visite guidée (v8) : le héro est le premier écran. */}

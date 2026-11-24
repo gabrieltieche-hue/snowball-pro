@@ -1,7 +1,3 @@
-// Vercel Serverless Function — crée une session Stripe Checkout pour l'abonnement Pro.
-// Variables requises : STRIPE_SECRET_KEY, STRIPE_PRICE_ID, STRIPE_SUCCESS_URL,
-// STRIPE_CANCEL_URL.
-
 import Stripe from "stripe"
 
 export default async function handler(req: any, res: any): Promise<void> {

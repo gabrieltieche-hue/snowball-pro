@@ -1,12 +1,3 @@
-/**
- * Profils de départ « Commencez ici » (v6.8, activation) — source unique des
- * trois situations types proposées à un nouvel utilisateur : le bandeau
- * QuickStart de l'app ET la section « Pour qui » de la landing partagent ces
- * données (mêmes noms, mêmes chiffres, aucune dérive possible).
- *
- * Les MONTANTS sont des situations types ; le capital final affiché n'est
- * jamais codé en dur — chaque surface le calcule avec runSimulation.
- */
 import { SETTINGS_KEY } from "../engine"
 import type { SimulationInputs } from "../types"
 import { scopeKey } from "../auth/storage"
@@ -41,11 +32,6 @@ export const QUICKSTART_PROFILES: QuickStartProfile[] = [
   },
 ]
 
-/**
- * Le bandeau ne se montre qu'une fois : soit l'utilisateur l'a fermé (clic X ou
- * premier réglage modifié), soit il revient avec des réglages déjà sauvegardés
- * (visiteur connu) — dans les deux cas il n'en a plus besoin.
- */
 export function loadQuickStartVisible(scope: string | null): boolean {
   try {
     if (localStorage.getItem(QUICKSTART_DISMISSED_KEY)) return false

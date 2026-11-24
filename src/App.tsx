@@ -66,12 +66,6 @@ import { RenteRetraiteTab } from "./components/Tabs/RenteRetraiteTab"
 import { SimulatorTab } from "./components/Tabs/SimulatorTab"
 import { SimulationsTab } from "./components/Tabs/SimulationsTab"
 
-// Libellés v6 orientés BESOIN utilisateur (avis 1 & 2) : on nomme ce que
-// l'onglet apporte, pas sa technique interne. Les ids restent inchangés
-// (persistance, tests, partage). Les libellés français servent de clés i18n
-// (v6.12) — traduits au rendu via useLang().tr.
-// `shortLabel` : libellés mobiles (v6.23) — les 5 onglets tiennent sur UNE
-// rangée au lieu de trois, sans jamais tronquer le libellé desktop.
 const TABS: TabDef[] = [
   { id: "simulator", label: "Projection", shortLabel: "Projection", icon: LineChart },
   { id: "montecarlo", label: "Robustesse de votre plan", shortLabel: "Robustesse", icon: Dices },
@@ -83,14 +77,11 @@ const TABS: TabDef[] = [
 const LEGACY_SIDEBAR_KEY = "snowball_v5_sidebar"
 
 function loadInitialInputs(scope: string | null): SimulationInputs {
-  // Un lien partagé (#s=…) prime sur la sauvegarde locale : c'est l'état
-  // explicitement demandé par l'utilisateur à l'ouverture.
   const shared = readSharedState()
   if (shared) return shared
   try {
     const stored = localStorage.getItem(scopeKey(scope, SETTINGS_KEY))
     if (stored) return parseStoredInputs(stored)
-    // Migration v4 : uniquement pour l'invité — un compte démarre vierge.
     if (scope === null) {
       const v4 = localStorage.getItem(V4_SETTINGS_KEY)
       if (v4) return v4SettingsToInputs(JSON.parse(v4))
@@ -112,8 +103,6 @@ function loadInitialInputsB(scope: string | null): SimulationInputs | null {
 }
 
 export default function App() {
-  // La session pilote le scope de stockage : AppShell est remonté (key) à
-  // chaque connexion/déconnexion pour recharger les données du bon compte.
   const session = useSession()
   const scope = session?.userId ?? null
   return <AppShell key={scope ?? "guest"} scope={scope} />
@@ -127,18 +116,8 @@ function AppShell({ scope }: { scope: string | null }) {
     applyThemeClass(initial)
     return initial
   })
-  // Mode Débutant / Avancé (audit) : en Débutant, les notions techniques
-  // (XIRR, PFU, TMI, Fisher, Pástor–Stambaugh, Guyton–Klinger) sont masquées.
-  // Préférence locale persistée — hors de SimulationInputs pour ne pas
-  // polluer les liens partagés ni la persistance des scénarios.
   const [uiMode, setUiMode] = useState<UiMode>(loadUiMode)
-  // Repli de la sidebar (v6.2) : l'état vit ICI car la grille de la page doit
-  // rétrécir (380 px → rail 72 px) quand on replie — c'est App qui rend la
-  // largeur au contenu, la Sidebar n'est que le miroir. Persisté en
-  // localStorage (préférence d'affichage, comme le thème).
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(loadSidebarCollapsed)
-  // Réglages mobiles (v6.23) : sur téléphone la sidebar n'est plus reléguée
-  // 2 200 px plus bas — un tiroir plein écran s'ouvre depuis le header.
   const [mobileSettingsOpen, setMobileSettingsOpen] = useState(false)
   const toggleSidebarCollapsed = useCallback(() => {
     setSidebarCollapsed(prev => {
@@ -154,20 +133,9 @@ function AppShell({ scope }: { scope: string | null }) {
       return next
     })
   }, [])
-  // Onboarding v8 « Le chiffre d'abord » : le questionnaire s'ouvre en direct
-  // chez le vrai nouveau visiteur (voir utils/onboarding.ts) — chaque réponse
-  // met à jour une projection en direct, puis la révélation met en scène le
-  // résultat. Terminé une fois, il ne revient plus jamais.
   const [firstRun, setFirstRun] = useState<boolean>(() => loadOnboardingVisible(scope))
-  // Questionnaire « Nouvelle simulation » : ouvert par le bouton du même nom
-  // (ou automatiquement au premier run). Réponses vierges à chaque ouverture —
-  // on peut très bien vouloir tester d'autres chiffres.
   const [showWizard, setShowWizard] = useState(firstRun)
-  // Visite guidée 3 bulles (premier run uniquement) : après la révélation, sur
-  // la vraie simulation que l'utilisateur vient de créer.
   const [showTour, setShowTour] = useState(false)
-  // Dialogue « sauvegarder avant de créer » : la simulation en cours a des
-  // changements non sauvegardés (dirty) → on propose de la figer (snapshot).
   const [saveDialogOpen, setSaveDialogOpen] = useState(false)
   const [inputs, setInputs] = useState<SimulationInputs>(() => loadInitialInputs(scope))
   const [inputsB, setInputsB] = useState<SimulationInputs | null>(() => loadInitialInputsB(scope))
@@ -181,20 +149,11 @@ function AppShell({ scope }: { scope: string | null }) {
   const decumRunningRef = useRef(false)
   const decumMountedRef = useRef(true)
   const [snapshots, setSnapshots] = useState<SavedSnapshot[]>(() => loadSnapshotsFromStorage(scope))
-  // Rapport PDF (PISTES V6.1 — idée 2) : monté à la DEMANDE au premier clic
-  // « Rapport PDF » (un rapport Recharts toujours monté coûterait un render
-  // complet de graphe à chaque changement de réglage), puis conservé.
   const [reportOpen, setReportOpen] = useState(false)
   const [sharedLinkLoaded, setSharedLinkLoaded] = useState<boolean>(() => readSharedState() !== null)
   const history = useHistory()
 
-  // « Corriger l'erreur » (refonte header) : le header (icône ⚠) ou le bandeau
-  // demandent d'amener l'utilisateur au champ fautif. Pour un champ d'onglet
-  // (objectif, rente) on change d'onglet ; sinon on relaie le focus à la
-  // sidebar (révéler la section + focus l'input) via focusRequest.
   const [focusRequest, setFocusRequest] = useState<{ field: keyof SimulationInputs; nonce: number } | null>(null)
-  // ⚠ « Corriger l'erreur » sur mobile : les réglages vivent dans un tiroir —
-  // on l'ouvre pour que le champ fautif soit réellement visible au focus.
   useEffect(() => {
     if (!focusRequest) return
     try {
@@ -218,16 +177,10 @@ function AppShell({ scope }: { scope: string | null }) {
   inputsBRef.current = inputsB
   comparingRef.current = comparing
 
-  // Référence « engagée » des inputs (montage, chargement d'un snapshot, fin
-  // du wizard, sauvegarde, réinitialisation) : tant que les inputs en
-  // différent, la simulation en cours a des changements non sauvegardés.
   const baselineRef = useRef<SimulationInputs | null>(null)
   useEffect(() => {
     if (baselineRef.current === null) baselineRef.current = inputs
   }, [inputs])
-  // En mode comparaison, le scénario affiché (B) est un état temporaire :
-  // « Nouvelle simulation » demande TOUJOURS la sauvegarde pour ne jamais
-  // jeter silencieusement un scénario B édité.
   const dirty = useMemo(
     () => comparing || (baselineRef.current !== null && JSON.stringify(inputs) !== JSON.stringify(baselineRef.current)),
     [inputs, comparing],
@@ -243,10 +196,6 @@ function AppShell({ scope }: { scope: string | null }) {
     [comparing, rowsA, rows, activeInputs.showReal],
   )
 
-  /**
-   * Applique un patch au bon scénario SANS jamais écraser l'autre :
-   * en mode comparaison → B, sinon → A (voir engine/scenarios.ts).
-   */
   const applyPatch = useCallback(
     (patch: Partial<SimulationInputs>, record = true, scenario: "A" | "B" | null = null) => {
       const state = { A: inputsRef.current, B: inputsBRef.current }
@@ -277,10 +226,6 @@ function AppShell({ scope }: { scope: string | null }) {
     [applyPatch],
   )
 
-  // « Corriger automatiquement » (refonte header) : corrige TOUTES les
-  // anomalies de validation d'un coup (bornes + cohérence âge/durée/
-  // retraite) — l'utilisateur n'a rien à toucher. Le patch passe par
-  // updateInputs : annulable (⌘Z) et appliqué au scénario actif (A ou B).
   const handleAutoFix = useCallback(() => {
     const patch = autoFixValidationErrors(activeInputs)
     if (Object.keys(patch).length > 0) updateInputs(patch)
@@ -322,9 +267,6 @@ function AppShell({ scope }: { scope: string | null }) {
       saveSnapshotsToStorage(next, scope)
       return next
     })
-    // L'état courant vient d'être figé : les changements sont désormais
-    // « engagés » (référence du scénario A — en comparaison, le dirty est
-    // déjà forcé par `comparing`).
     baselineRef.current = inputsRef.current
   }, [activeInputs, rows, scope])
 
@@ -361,9 +303,6 @@ function AppShell({ scope }: { scope: string | null }) {
     [scope],
   )
 
-  // « Tout réinitialiser » (audit) : repart des réglages par défaut et purge
-  // les données locales du scénario (réglages A, scénario B, snapshots). Les
-  // comptes ne sont pas touchés — c'est une remise à zéro des simulations.
   const handleResetSettings = useCallback(() => {
     try {
       localStorage.removeItem(scopeKey(scope, SETTINGS_KEY))
@@ -384,8 +323,6 @@ function AppShell({ scope }: { scope: string | null }) {
     setDecumComputedFor("")
   }, [scope])
 
-  // « Nouvelle simulation » : dirty → proposer de figer l'état courant ; sinon
-  // le questionnaire s'ouvre directement (réponses vierges).
   const openNewSimulation = useCallback(() => {
     if (dirty) setSaveDialogOpen(true)
     else setShowWizard(true)
@@ -408,10 +345,6 @@ function AppShell({ scope }: { scope: string | null }) {
     setShowWizard(true)
   }, [])
 
-  // Fin du questionnaire : les réponses deviennent la simulation active ET une
-  // entrée de la bibliothèque « Mes simulations » (nom choisi par l'utilisateur).
-  // Premier run : l'onboarding est marqué définitivement et la visite guidée
-  // s'ouvre sur cette vraie simulation.
   const handleWizardComplete = useCallback(
     (answers: WizardAnswers, name: string) => {
       const nextInputs = buildSimulationFromAnswers(answers)
@@ -448,8 +381,6 @@ function AppShell({ scope }: { scope: string | null }) {
     onToggleDarkMode: () => setDarkMode(d => !d),
   })
 
-  // Annule un décaissement en cours au démontage (jamais de setState après
-  // unmount, jamais de calcul fantôme qui continue en arrière-plan).
   useEffect(() => {
     decumMountedRef.current = true
     return () => {
@@ -458,9 +389,6 @@ function AppShell({ scope }: { scope: string | null }) {
     }
   }, [])
 
-  // Persistance débouncée (500 ms) : on n'écrit pas dans localStorage à
-  // chaque keystroke d'un slider — le quota reste sain sur les longues
-  // sessions et l'écriture est groupée. Clé scopée par compte.
   useEffect(() => {
     const timer = setTimeout(() => {
       try {
@@ -484,9 +412,6 @@ function AppShell({ scope }: { scope: string | null }) {
     return () => clearTimeout(timer)
   }, [inputsB, scope])
 
-  // Partage par URL : le hash reflète l'état actif (replaceState, pas de
-  // pollution d'historique), lui aussi débouncé pour éviter un hash à chaque
-  // pixel de slider.
   useEffect(() => {
     const timer = setTimeout(() => {
       writeSharedState(activeInputs)
@@ -508,8 +433,6 @@ function AppShell({ scope }: { scope: string | null }) {
     new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v)
 
   const exportCSV = () => {
-    // En-têtes ASCII (sans accents) : compatibles avec tous les tableurs
-    // (Excel/LibreOffice) — clés i18n pour la version anglaise (v6.12).
     const header = [
       tr("Annee"),
       tr("Date"),
@@ -520,7 +443,6 @@ function AppShell({ scope }: { scope: string | null }) {
       tr("Frais"),
       tr("Net Fiscal"),
     ]
-    // Échappement anti-injection de formule (OWASP CSV Injection)
     const esc = escapeCsvCell
     const lines = rows.map(r =>
       [
@@ -543,15 +465,9 @@ function AppShell({ scope }: { scope: string | null }) {
     document.body.appendChild(link)
     link.click()
     document.body.removeChild(link)
-    // Libère l'URL objet (fuite mémoire légère à chaque export sinon)
     setTimeout(() => URL.revokeObjectURL(url), 0)
   }
 
-  // « Rapport PDF » = le VRAI rapport patrimonial (page de garde, héro,
-  // graphique, fiscalité, tableau annuel, méthodologie) rendu hors-écran puis
-  // imprimé via le dialogue du navigateur. Le rapport doit être rendu (Recharts
-  // mesure son conteneur) avant d'ouvrir le dialogue : on attend la fin du
-  // paint (double requestAnimationFrame, repli setTimeout si absent — jsdom).
   const handlePrint = useCallback(() => {
     setReportOpen(true)
     const fire = () => {
@@ -583,9 +499,6 @@ function AppShell({ scope }: { scope: string | null }) {
 
   const validationErrors = useMemo(() => validateInputs(activeInputs), [activeInputs])
 
-  // Détection « résultats obsolètes » pour l'onglet Rente : si un paramètre
-  // qui influe sur le décaissement change après un lancement, on prévient
-  // l'utilisateur (comme le fait déjà l'onglet Monte Carlo).
   const [decumComputedFor, setDecumComputedFor] = useState<string>("")
   const decumParamsHash = useMemo(
     () =>
@@ -599,16 +512,10 @@ function AppShell({ scope }: { scope: string | null }) {
         inflation: activeInputs.inflation,
         mcRuns: activeInputs.mcRuns,
         seed: activeInputs.seed,
-        // Fiabilité (v5.5.0) : ces options changent le résultat du décaissement
-        // — sans elles, le bandeau « relancez » ne se déclencherait pas après
-        // un basculement.
         parameterUncertainty: activeInputs.parameterUncertainty,
         extendedHistory: activeInputs.extendedHistory,
         stochasticInflation: activeInputs.stochasticInflation,
         dynamicGuardrails: activeInputs.dynamicGuardrails,
-        // Scénario « partir en période difficile » (v5.6.0) : ces options
-        // changent le résultat du décaissement — le bandeau « relancez » doit
-        // se déclencher à leur bascule.
         crisisScenario: activeInputs.crisisScenario,
         crisisStartOffset: activeInputs.crisisStartOffset,
         crisisIntensity: activeInputs.crisisIntensity,
@@ -617,10 +524,6 @@ function AppShell({ scope }: { scope: string | null }) {
   )
   const decumStale = decumResult !== null && decumComputedFor !== decumParamsHash
 
-  // Le décaissement est chunké et asynchrone (runDecumulationAsync) : même à
-  // 10 000 runs, l'interface ne se fige plus (audit B2 — le calcul synchrone
-  // gelait le thread principal ~5 s). Résultats identiques à la version
-  // synchrone, avec progression et annulation propres.
   const runDecum = useCallback(async () => {
     if (!lastRow || lastRow.nominal <= 0 || decumRunningRef.current) return
     decumAbortRef.current?.abort()
@@ -638,17 +541,10 @@ function AppShell({ scope }: { scope: string | null }) {
           if (decumMountedRef.current) setDecumProgress(Math.round((done / total) * 100))
         },
         controller.signal,
-        // Paquet 2 — base fiscale du capital : le COÛT (versements investis),
-        // pas le nominal — sinon les gains latents de l'accumulation ne seraient
-        // jamais taxés pendant le décaissement.
         lastRow.investedNom,
       )
-      // Seul le run le plus récent peut écrire les résultats (un run annulé
-      // par une relance ne doit pas écraser les nouveaux résultats).
       if (decumMountedRef.current && decumAbortRef.current === controller) {
         setDecumResult(result)
-        // Réutilise le hash mémorisé (une seule source de vérité, pas de copie
-        // dupliquée qui risquerait de dériver).
         setDecumComputedFor(decumParamsHash)
       }
     } catch (err) {

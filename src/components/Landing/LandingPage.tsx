@@ -50,9 +50,6 @@ import { HeroChart } from "./HeroChart"
 import { RetirementChart } from "./RetirementChart"
 import { useCountUp } from "../../hooks/useCountUp"
 
-// ─── Compteurs animés partagés (landing + onboarding, voir src/hooks/useCountUp.ts) ──
-
-/** Montant animé (compteur) — isolé pour que le héro recalcule sans recréer le reste. */
 function AnimatedAmount({ value }: { value: number }) {
   const { fmtCurrency } = useLang()
   const shown = useCountUp(value)
@@ -61,7 +58,6 @@ function AnimatedAmount({ value }: { value: number }) {
 
 const EASE: [number, number, number, number] = [0.16, 1, 0.3, 1]
 
-/** Apparition au défilement (une seule fois). Contenu visible par défaut en test. */
 function Reveal({ children, delay = 0, className }: { children: React.ReactNode; delay?: number; className?: string }) {
   return (
     <motion.div
@@ -75,8 +71,6 @@ function Reveal({ children, delay = 0, className }: { children: React.ReactNode;
     </motion.div>
   )
 }
-
-// ─── Petits blocs de section ─────────────────────────────────────────────────
 
 function SectionTitle({ eyebrow, title, sub }: { eyebrow: string; title: string; sub?: string }) {
   const { tr } = useLang()
@@ -114,7 +108,6 @@ function FeatureCard({
   )
 }
 
-/** Cellule du tableau honnête : ✅ (vert), ⚠ (rouge doux, partiel), ✕ (gris). */
 function CompareCellView({ cell }: { cell: CompareCell }) {
   const { tr } = useLang()
   const nuance = cell.text && <span className="text-[10px] text-text-muted">{tr(cell.text)}</span>
@@ -200,7 +193,6 @@ function FaqItem({
   )
 }
 
-/** Chiffre clé avec compteur animé (cascade au chargement). */
 function CountUpStat({
   value,
   suffix,
@@ -232,7 +224,6 @@ function CountUpStat({
   )
 }
 
-/** Carte scénario : moteur réel (prudent / central / optimiste). */
 function ScenarioCard({
   badge,
   title,
@@ -273,7 +264,6 @@ function ScenarioCard({
   )
 }
 
-/** Carte profil « Pour qui » : moteur réel sur une situation type. */
 function ProfileCard({ name, meta, last, note }: { name: string; meta: string; last: YearRow | null; note: string }) {
   const { tr, fmtCurrency } = useLang()
   return (
@@ -297,7 +287,6 @@ function ProfileCard({ name, meta, last, note }: { name: string; meta: string; l
   )
 }
 
-/** Barre de décomposition épargné / croissance (résultat d'abord). */
 function DecompositionBar({ invested, growth }: { invested: number; growth: number }) {
   const { tr, fmtCurrency } = useLang()
   const total = Math.max(1, invested + growth)
@@ -323,8 +312,6 @@ function DecompositionBar({ invested, growth }: { invested: number; growth: numb
   )
 }
 
-// ─── Métadonnées des scénarios de rendement ──────────────────────────────────
-
 const SCENARIO_ORDER: ReturnScenario[] = ["prudent", "central", "optimiste"]
 
 const SCENARIO_META: Record<ReturnScenario, { label: string; desc: string }> = {
@@ -333,7 +320,6 @@ const SCENARIO_META: Record<ReturnScenario, { label: string; desc: string }> = {
   optimiste: { label: "Optimiste", desc: "moyenne des années" },
 }
 
-/** Sélecteur segmenté du héro : change la démo réelle en un clic. */
 function ScenarioSwitch({
   value,
   onChange,
@@ -378,8 +364,6 @@ function ScenarioSwitch({
   )
 }
 
-// ─── Landing ─────────────────────────────────────────────────────────────────
-
 const NAV = [
   { href: "#krachs", label: "Krachs" },
   { href: "#retraite", label: "Retraite" },
@@ -394,7 +378,6 @@ const NAV = [
   { href: "#faq", label: "FAQ" },
 ]
 
-/** Pages statiques SEO (guides, comparatifs, tarifs, changelog) — distribution. */
 const GUIDES_LINKS = [
   { href: "/guides/simulateur-pea.html", label: "Simulateur PEA" },
   { href: "/guides/pea-ou-assurance-vie.html", label: "PEA ou assurance vie" },
@@ -407,7 +390,6 @@ const GUIDES_LINKS = [
   { href: "/changelog.html", label: "Changelog" },
 ]
 
-/** Comparatifs détaillés — maillage interne (chantier 4.2). */
 const ALTERNATIVES_LINKS = [
   { href: "/alternatives/portfolio-visualizer.html", label: "Portfolio Visualizer" },
   { href: "/alternatives/firecalc.html", label: "FireCalc" },
@@ -415,15 +397,8 @@ const ALTERNATIVES_LINKS = [
   { href: "/alternatives/quantalys.html", label: "Quantalys" },
 ]
 
-/** Cellule du tableau honnête : ✅ / ⚠ (partiel, à vérifier) / ✕. */
 type CompareCell = { kind: "yes" | "no" | "partial"; text?: string }
 
-/**
- * Tableau honnête (1.4 + 4.2) — établi à partir du résumé concurrentiel
- * (competitor-profiles/_summary.md, vérifié le 17/08/2026). Chaque case est
- * soit vérifiable dans le code (Snowball Pro), soit sur la page publique de
- * l'outil. ⚠ = partiel / à vérifier, jamais de ✕ inventé.
- */
 const COMPARE_COLS = ["Snowball Pro", "ProjectionLab", "Finary", "Simulateurs SEO FR"] as const
 
 const COMPARE_ROWS: { label: string; cells: [CompareCell, CompareCell, CompareCell, CompareCell] }[] = [
@@ -463,7 +438,6 @@ const COMPARE_ROWS: { label: string; cells: [CompareCell, CompareCell, CompareCe
   },
 ]
 
-/** Libellés de difficulté du solveur d'objectif — mêmes chaînes que l'app. */
 const GOAL_DIFFICULTY_META: Record<GoalDifficulty, { label: string; color: string }> = {
   easy: { label: "Atteignable (livrets, obligations)", color: "var(--color-success)" },
   moderate: { label: "Marché actions diversifié", color: "var(--color-primary)" },
@@ -471,15 +445,11 @@ const GOAL_DIFFICULTY_META: Record<GoalDifficulty, { label: string; color: strin
   impossible: { label: "Objectif irréaliste", color: "var(--color-danger)" },
 }
 
-/** Les trois krachs rejouables (3.2) — années de départ du replay. */
 const CRASH_YEARS = [2000, 2008, 2022] as const
 
-/** Démo retraite (5.3) : les trois fenêtres réelles du moteur de décaissement. */
 const RETIREMENT_YEARS = STRESS_TEST_SCENARIOS.map(s => s.startYear)
 type CrashYear = (typeof CRASH_YEARS)[number]
 
-/** Manifeste « Ce que nous ne faisons pas » (5.2) — les 5 refus, l'envers de
- *  l'attaque 1.2. Aucun chiffre : que des engagements vérifiables. */
 const MANIFESTO = [
   {
     title: "Pas de rendement garanti",
@@ -503,7 +473,6 @@ const MANIFESTO = [
   },
 ]
 
-/** Dernières éditions réelles (CHANGELOG.md) — aucun chiffre inventé. */
 const UPDATES = [
   {
     version: "v6.24.0",
@@ -561,37 +530,23 @@ export function LandingPage() {
   const { tr, fmtCurrency, locale } = useLang()
   const [darkMode, setDarkMode] = useState<boolean>(loadInitialDarkMode)
   const [openFaq, setOpenFaq] = useState<number | null>(null)
-  // Scénario actif de la démo interactive : le héro devient un vrai simulateur.
   const [heroScenario, setHeroScenario] = useState<ReturnScenario>("central")
-  // Démo éditable (2.1) : 3 curseurs branchés sur le vrai moteur — le visiteur
-  // se projette avec SES chiffres (IKEA effect), puis repart via deep-link #s=.
   const [heroCapital, setHeroCapital] = useState(10000)
   const [heroMonthly, setHeroMonthly] = useState(500)
   const [heroDuration, setHeroDuration] = useState(25)
-  // Démo « objectif inversé » (5.1) : objectif + horizon réglables, le solveur
-  // de l'app (solveGoal) calcule l'épargne mensuelle en direct.
   const [goalTarget, setGoalTarget] = useState(500_000)
   const [goalDuration, setGoalDuration] = useState(28)
-  // Replay des krachs (3.2) : année de départ active (défaut 2008, le grand
-  // plongeon — la bascule 2000/2008/2022 rejoue le vrai MSCI World).
   const [crashYear, setCrashYear] = useState<CrashYear>(2008)
-  // Démo retraite (5.3) : l'année où le visiteur liquide son capital et le
-  // capital liquidé — le moteur rejoue la retraite réelle, garde-fous inclus.
   const [retirementYear, setRetirementYear] = useState(2008)
   const [retirementCapital, setRetirementCapital] = useState(500_000)
-  // CRO v6.8 — CTA sticky mobile : apparu après un scroll de 480 px (rendu en
-  // bas de page). Le masquage ≥ sm est purement CSS (md:hidden) : jsdom n'a
-  // pas de matchMedia, la logique ici ne dépend que du scroll.
   const [stickyCtaVisible, setStickyCtaVisible] = useState(false)
   const [scrollProgress, setScrollProgress] = useState(0)
   const [showTop, setShowTop] = useState(false)
 
-  // Le thème est une préférence d'appareil partagée avec l'app (même clé).
   useEffect(() => {
     persistThemeClass(darkMode)
   }, [darkMode])
 
-  // CTA sticky mobile : état recalculé à chaque scroll (et au montage).
   useEffect(() => {
     const onScroll = () => {
       const y = window.scrollY ?? 0
@@ -609,11 +564,8 @@ export function LandingPage() {
     return () => window.removeEventListener("scroll", onScroll)
   }, [])
 
-  // Chiffres des sections : TOUS calculés par le vrai moteur (le héro a son
-  // propre HeroChart, lui aussi exécuté par runSimulation).
   const base = useMemo(() => parseStoredInputs(null), [])
 
-  // Rendements réels par scénario (même source que le moteur — jamais codés en dur).
   const rates = useMemo(() => {
     const historical = getHistoricalDataset(base.historicalIndex)
     return {
@@ -623,17 +575,11 @@ export function LandingPage() {
     }
   }, [base])
 
-  // Taux fiscaux 2026 dérivés du moteur (taxRules.ts) — la landing ne cite
-  // jamais un taux en dur : elle suit automatiquement les règles appliquées
-  // par l'app (v6.8 : « 17,2 % » et « PFU 30 % » cités avant étaient les taux
-  // 2025, contradictoires avec le moteur qui applique 18,6 % / 31,4 %).
   const tax = useMemo(() => {
     const rules = getTaxRules()
     return { pfu: fmtTaxPercent(pfuRate(rules)), pea: fmtTaxPercent(rules.socialRate) }
   }, [])
 
-  // Séries complètes pour la démo interactive (la courbe change de forme).
-  // La démo éditable rejoue le moteur avec les réglages du visiteur.
   const heroRows = useMemo(
     () =>
       Object.fromEntries(
@@ -655,9 +601,6 @@ export function LandingPage() {
   const heroInvested = heroLast.investedNom
   const heroGrowth = Math.max(0, heroLast.nominal - heroInvested)
 
-  // Objectif inversé : même solveur que l'onglet « Combien investir ? » de
-  // l'app, sur le rendement composé réel (scénario Central) — zéro épargne de
-  // départ, la démo répond à « combien par mois ? ».
   const goalRes = useMemo(
     () => solveGoal({ ...base, goalTarget, goalDuration, goalCapital: 0, goalAnnualReturn: rates.central }),
     [base, rates, goalTarget, goalDuration],
@@ -665,16 +608,12 @@ export function LandingPage() {
   const goalPmt = goalRes.pmtPerMonth ?? 0
   const goalMeta = GOAL_DIFFICULTY_META[goalRes.difficulty]
 
-  // Replay des krachs : chiffres TOUJOURS dérivés du moteur (jamais en dur).
   const crash = useMemo(() => replayCrashFrom(crashYear), [crashYear])
   const crashDrawdownPct = Math.round((crash?.maxDrawdown ?? 0) * 100)
   const crashTroughValue = crash?.values.find(v => v.year === crash.troughYear)?.value
   const fmt2 = (v: number | undefined) =>
     v === undefined ? "—" : v.toLocaleString(locale, { maximumFractionDigits: 2 })
 
-  // Démo retraite (5.3) : le vrai moteur de décaissement, pas une maquette.
-  // Retrait de la règle des 4 % (le modèle « rule-4 » du moteur), rente indexée
-  // sur l'inflation réelle de chaque année rejouée, garde-fous dynamiques ON.
   const retirementInputs = useMemo(
     () => ({ ...base, withdrawalModel: "rule-4" as const, withdrawalInflation: true }),
     [base],
@@ -688,8 +627,6 @@ export function LandingPage() {
     () => runStressTest(retirementInputs, retirementCapital, retirementScenario),
     [retirementInputs, retirementCapital, retirementScenario],
   )
-  // Même retraite SANS les garde-fous : l'écart est le propos de la section
-  // (couper 10 % après une année négative sauve la rente là où elle s'épuisait).
   const retirementNoGuards = useMemo(
     () => runStressTest({ ...retirementInputs, dynamicGuardrails: false }, retirementCapital, retirementScenario),
     [retirementInputs, retirementCapital, retirementScenario],
@@ -717,10 +654,6 @@ export function LandingPage() {
     [heroRows],
   )
 
-  // Les trois profils de la landing ET du bandeau « Commencez ici » de l'app
-  // partagent la même source (utils/quickStart.ts) : mêmes situations, mêmes
-  // chiffres, aucune dérive possible. Le capital final est calculé par le
-  // moteur (résultat d'abord, comme partout).
   const profiles = useMemo(
     () =>
       QUICKSTART_PROFILES.map(p => {
@@ -730,8 +663,6 @@ export function LandingPage() {
     [base],
   )
 
-  // Notes fiscales des profils : dérivées des règles 2026 du moteur
-  // (taxRules.ts) — plus de taux en dur qui se périment.
   const noteForProfile = (envelope: EnvelopeType | undefined): string => {
     switch (envelope) {
       case "pea":
@@ -749,9 +680,6 @@ export function LandingPage() {
 
   const launch = () => navigateTo("app")
 
-  // « Repartir de cette simulation » : écrit un hash #s=… (deep-link v6) qui
-  // route vers l'app AVEC les réglages d'objectif de la démo — parseHash
-  // traite #s= comme la vue app, loadInitialInputs lit l'état partagé.
   const launchFromGoal = () => {
     window.location.hash = encodeInputsForUrl({
       ...base,
@@ -762,8 +690,6 @@ export function LandingPage() {
     })
   }
 
-  // Démo éditable (2.1) : même pattern, avec les réglages du héro (capital,
-  // mensuel, durée, scénario) — l'app s'ouvre avec la simulation du visiteur.
   const launchFromHero = () => {
     window.location.hash = encodeInputsForUrl({
       ...base,
@@ -2030,7 +1956,6 @@ export function LandingPage() {
         data-testid="cta-sticky-mobile"
         className={cn(
           "fixed bottom-0 inset-x-0 z-50 md:hidden transition-transform duration-300 ease-out",
-          // Fond dégradé : le bouton reste lisible même posé sur du contenu.
           "bg-gradient-to-t from-surface via-surface/85 to-transparent pt-8",
           stickyCtaVisible ? "translate-y-0" : "translate-y-full invisible",
         )}

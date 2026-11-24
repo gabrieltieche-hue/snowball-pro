@@ -3,7 +3,6 @@ import { parseStoredInputs } from "../engine"
 
 const HASH_PREFIX = "s="
 
-/** Encode les inputs en base64url JSON pour les partager dans l'URL. */
 export function encodeInputsForUrl(inputs: SimulationInputs): string {
   const json = JSON.stringify(inputs)
   const bytes = new TextEncoder().encode(json)
@@ -12,7 +11,6 @@ export function encodeInputsForUrl(inputs: SimulationInputs): string {
   return HASH_PREFIX + btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")
 }
 
-/** Décode un état partagé depuis le hash ; renvoie null si invalide. */
 export function decodeInputsFromUrl(encoded: string | null): SimulationInputs | null {
   if (!encoded || !encoded.startsWith(HASH_PREFIX)) return null
   try {
@@ -27,7 +25,6 @@ export function decodeInputsFromUrl(encoded: string | null): SimulationInputs | 
   }
 }
 
-/** Lit l'état partagé présent dans le hash de l'URL courante. */
 export function readSharedState(): SimulationInputs | null {
   if (typeof window === "undefined") return null
   const hash = window.location.hash
@@ -35,7 +32,6 @@ export function readSharedState(): SimulationInputs | null {
   return decodeInputsFromUrl(hash.slice(1))
 }
 
-/** Écrit l'état partagé dans le hash (replaceState : pas de pollution d'historique). */
 export function writeSharedState(inputs: SimulationInputs): void {
   if (typeof window === "undefined") return
   try {
@@ -45,13 +41,11 @@ export function writeSharedState(inputs: SimulationInputs): void {
   }
 }
 
-/** Construit l'URL partageable (origin + pathname + #s=…). */
 export function buildShareUrl(inputs: SimulationInputs): string {
   const base = typeof window === "undefined" ? "" : `${window.location.origin}${window.location.pathname}`
   return `${base}#${encodeInputsForUrl(inputs)}`
 }
 
-/** Copie un texte dans le presse-papiers avec repli sur execCommand. */
 export async function copyTextToClipboard(text: string): Promise<boolean> {
   try {
     if (navigator.clipboard && window.isSecureContext) {

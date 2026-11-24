@@ -27,7 +27,6 @@ import { ExportPanel } from "./ExportMenu"
 import { SharePanel } from "./ShareMenu"
 
 interface ActionBarProps {
-  /** v7 : l'action principale — le questionnaire remplace la prééminence des réglages. */
   onNewSimulation: () => void
   onExportCSV: () => void
   onExportJSON: () => void
@@ -45,30 +44,16 @@ interface ActionBarProps {
   uiMode: UiMode
   onToggleUiMode: () => void
   onReset: () => void
-  /** « Corriger l'erreur » (ligne d'un problème) : amène au champ fautif (onglet ou sidebar). */
   onFixError: (field: ValidationError["field"]) => void
-  /** « Corriger automatiquement » : corrige toutes les anomalies sans que l'utilisateur intervienne. */
   onAutoFix: () => void
 }
 
-// Cible tactile confortable sur mobile (py-2.5 ≈ 37 px) — densité desktop
-// conservée sur sm+ (py-2).
 const baseBtn =
   "inline-flex items-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-xl text-[11px] font-bold transition-all duration-150 active:scale-[0.97]"
 
-// Bouton icône seule du header (⚠, thème, Annuler/Rétablir) : carré 36 px,
-// la cible tactile reste confortable sans le bruit d'un libellé.
 const iconBtn =
   "inline-flex items-center justify-center w-9 h-9 rounded-xl transition-all duration-150 active:scale-[0.97]"
 
-/**
- * Barre d'actions de l'en-tête (refonte) : 3 niveaux hiérarchiques.
- *  - Niveau 0 : « Nouvelle simulation », l'UNIQUE bouton doré du header.
- *  - Niveau 1 (discrets, icônes seules) : avertissement ⚠ (conditionnel),
- *    Annuler/Rétablir, thème Sombre/Clair.
- *  - Niveau 2 : menu « ⋯ » en panneaux (Exporter, Partager, Langue, Comparer,
- *    Mode, Réinitialiser) — l'en-tête ne sature plus.
- */
 export function ActionBar({
   onNewSimulation,
   onExportCSV,
@@ -94,7 +79,6 @@ export function ActionBar({
   const session = useSession()
   const errorCount = validationErrors.filter(e => e.severity === "error").length
   const warningCount = validationErrors.filter(e => e.severity === "warning").length
-  // Première chose à corriger : une erreur passe avant un simple avertissement.
   const firstIssue = validationErrors.find(e => e.severity === "error") ?? validationErrors[0]
   const [open, setOpen] = useState(false)
   const [panel, setPanel] = useState<"menu" | "export" | "share">("menu")

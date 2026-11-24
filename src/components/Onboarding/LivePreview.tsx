@@ -1,10 +1,3 @@
-/**
- * Projection en direct du questionnaire (v8 « Le chiffre d'abord ») : le
- * chiffre du résultat se met à jour à CHAQUE réponse, avec sa petite courbe
- * (échelle 0 → max — honnête, les krachs restent visibles). La valeur finale
- * est dupliquée dans une région `status` non animée : déterministe pour les
- * tests et annoncée aux lecteurs d'écran.
- */
 import { useId } from "react"
 import { motion } from "framer-motion"
 import { useCountUp, usePrefersReducedMotion } from "../../hooks/useCountUp"
@@ -24,11 +17,9 @@ interface SparklineProps {
   height?: number
   strokeWidth?: number
   className?: string
-  /** Trait qui se dessine au montage (sauté en motion réduite). */
   animate?: boolean
 }
 
-/** Petite courbe de patrimoine (nominal), partagée par l'aperçu et la révélation. */
 export function Sparkline({
   values,
   width = 128,

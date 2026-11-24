@@ -9,11 +9,7 @@ import type { UiMode } from "../../utils/uiMode"
 
 interface KpiGridProps {
   kpis: KPIs | null
-  /** Hypothèses de la projection : le scénario appliqué et l'inflation servent
-   * à expliquer la chaîne brut → net de frais → réel (audit v6.6 — les trois
-   * taux coexistaient sans le chaînon qui les relie). */
   inputs: SimulationInputs
-  /** Mode Débutant / Avancé (audit) : le terme « XIRR » est masqué en Débutant. */
   uiMode?: UiMode
 }
 
@@ -28,18 +24,11 @@ interface KpiCard {
   digits?: number
   currency?: boolean
   sub: string
-  /** Variante du sous-titre sans jargon, pour le mode Débutant (audit). */
   subDebutant?: string
   icon: LucideIcon
   visible?: (k: KPIs) => boolean
 }
 
-// Indicateurs affichés selon la simulation : on masque les stats qui n'ont
-// pas de sens (pas de chute, pas de risque, capital qui ne double pas) et on
-// évite les doublons avec le camembert 3D « D'où vient votre argent ? ».
-// Avec la courbe lissée du Simulateur (v5.6.0), le sharpe vaut toujours 0 et
-// la chute maximale est nulle → 6 cartes par défaut : une grille 2×3 remplie
-// sans trou (avant : auto-fit 4 colonnes → 2 cases vides au 2e rang).
 const CARDS: KpiCard[] = [
   {
     key: "xirr",
@@ -47,9 +36,6 @@ const CARDS: KpiCard[] = [
     suffix: "%",
     color: GOLD,
     digits: 2,
-    // Sous-titres DYNAMIQUES (construits dans le composant) : la carte ne dit
-    // plus « brut » alors que le XIRR est net de frais — c'était la source de
-    // la confusion « 8,22 %/an vs 8,0 % » (audit v6.6).
     sub: "",
     subDebutant: "",
     icon: TrendingUp,
@@ -88,8 +74,6 @@ const CARDS: KpiCard[] = [
     suffix: "%",
     color: GOLD,
     digits: 2,
-    // Sous-titre dynamique : la formule de Fisher avec les valeurs affichées,
-    // plus de « référence historique 5,99 % » qui mélangeait deux notions.
     sub: "",
     icon: Shield,
   },
@@ -127,11 +111,6 @@ export function KpiGrid({ kpis, inputs, uiMode = "debutant" }: KpiGridProps) {
   const { tr, lang, fmtCurrency, fmtDecimal } = useLang()
   if (!kpis) return null
 
-  // Chaîne de rendement de la projection (audit v6.6) : le taux BRUT appliqué
-  // par le scénario, le rendement net de frais (XIRR) et le rendement réel
-  // (net de frais ET d'inflation). Les trois valeurs viennent du moteur — le
-  // scénario est la seule chose que l'utilisateur choisit, tout le reste est
-  // dérivé (mêmes sources que GoalTab / MethodologyPanel).
   const historical = getHistoricalDataset(inputs.historicalIndex)
   const scenarioRate =
     inputs.returnScenario === "prudent"
@@ -140,8 +119,6 @@ export function KpiGrid({ kpis, inputs, uiMode = "debutant" }: KpiGridProps) {
         ? historical.avgReturn
         : historical.compoundedReturn
   const scenarioLabel = { prudent: "Prudent", central: "Central", optimiste: "Optimiste" }[inputs.returnScenario]
-  // Taux sans zéros inutiles : 2,10 → « 2,1 », 7,95 → « 7,95 » (virgule en
-  // français, point en anglais).
   const fmt = (r: number): string => {
     const s = (r * 100).toFixed(2)
     const local = lang === "en" ? s : s.replace(".", ",")
@@ -149,12 +126,6 @@ export function KpiGrid({ kpis, inputs, uiMode = "debutant" }: KpiGridProps) {
   }
   const xirrRatio = kpis.xirr / 100
   const realRatio = kpis.realReturn / 100
-  // Inflation IMPLIQUÉE (en %) par les deux valeurs affichées (rapport
-  // XIRR / réel) : la formule de Fisher du sous-titre reste exacte au
-  // centième quelle que soit la configuration, sans dépendre d'un arrondi du
-  // curseur. Travail en POINTS de pourcentage : toFixed(2) sur le ratio
-  // (0,021 → « 0.02 ») affichait une inflation « 2,00 % » et un résultat
-  // « 5,83 % » à côté de la carte « 5,73 % » (attrapé par le test v6.6).
   const inflationPct =
     Number.isFinite(realRatio) && realRatio > -1 && Number.isFinite(xirrRatio) && xirrRatio > -1
       ? Number((((1 + xirrRatio) / (1 + realRatio) - 1) * 100).toFixed(2))
@@ -163,14 +134,9 @@ export function KpiGrid({ kpis, inputs, uiMode = "debutant" }: KpiGridProps) {
     Number.isFinite(inflationPct) && inflationPct > -100
       ? Math.round(((1 + xirrRatio) / (1 + inflationPct / 100) - 1) * 10000) / 100
       : kpis.realReturn
-  // Sous-titres dynamiques des deux cartes « taux » : ils expliquent la chaîne
-  // au lieu de citer une référence historique sans lien avec la projection.
   const inflationStr = fmtDecimal(inflationPct, 2)
   const dynamicSubs: Partial<Record<keyof KPIs, { sub: string; subDebutant: string }>> = {
     xirr: {
-      // La chaîne au-dessus du bloc donne déjà le taux brut appliqué : la carte
-      // ne le répète pas, elle précise ce qu'EST ce nombre (net de frais, avant
-      // impôts et inflation — le XIRR est pré-impôt).
       sub: tr("XIRR de VOTRE projection : net de tous vos frais, avant impôts et inflation"),
       subDebutant: tr("rendement annuel moyen de votre épargne, après tous vos frais, avant impôts et inflation"),
     },

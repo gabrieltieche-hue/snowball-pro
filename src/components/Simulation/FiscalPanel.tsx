@@ -23,14 +23,6 @@ export function FiscalPanel({ rows, inputs }: FiscalPanelProps) {
   const taxInfo = computeTaxBreakdown(
     lastRow.interestsNom,
     inputs.envelope,
-    // Années de détention COHÉRENTES avec le moteur (correctif v5.2.4) : pour
-    // le PEA, le taux dépend de la détention ACTUELLE affichée par le curseur
-    // « Années de détention du PEA » (moins de 5 ans → PFU, au-delà →
-    // prélèvements sociaux seuls — taux de l'année, taxRules.ts). Avant, on
-    // ajoutait la durée de projection : la somme dépassait
-    // presque toujours 5 ans et le taux réduit s'appliquait même pour un PEA
-    // détenu moins de 5 ans. L'AV conserve la détention cumulée (abattement
-    // annuel de 4 600 €/an).
     inputs.envelope === "pea"
       ? inputs.peaYearsHeld
       : inputs.envelope === "av"
@@ -41,18 +33,10 @@ export function FiscalPanel({ rows, inputs }: FiscalPanelProps) {
     { tmi: inputs.tmi, ctoTaxMode: inputs.ctoTaxMode, taxYear: inputs.taxYear, lang },
   )
 
-  // Même échelle que les cartes du haut (SummaryStats) : quand l'affichage
-  // est en euros d'aujourd'hui, le panneau fiscal déflate aussi ses montants
-  // (helper partagé deflationFactor). Avant l'audit v5.1.4, la carte
-  // « Net fiscal » (1 176 k€, euros courants) ne rimait pas avec « Gains après
-  // impôts » du panneau (708 k€) ni avec la carte « Valeur brute » (862 k€,
-  // euros d'aujourd'hui) — échelles mélangées.
   const show = (amount: number) => (inputs.showReal ? amount * deflationFactor(lastRow) : amount)
 
   const isLiquidationTheorique = inputs.envelope !== "none"
 
-  // Impôts de liquidation = exit tax (social + impôt sur le revenu) : c'est le
-  // montant réellement dû si on liquide aujourd'hui.
   const exitTax = Math.max(0, taxInfo.totalTax)
   const lines: { label: string; value: number; strong?: boolean; tone?: string }[] = [
     { label: tr("Gains avant impôts (brut)"), value: show(taxInfo.grossGains), tone: GOLD },

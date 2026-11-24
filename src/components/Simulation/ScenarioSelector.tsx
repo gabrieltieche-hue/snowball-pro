@@ -40,15 +40,6 @@ const SCENARIOS: ScenarioDef[] = [
   },
 ]
 
-/**
- * Choix du scénario de rendement de la projection principale (v6.4.1) : les
- * trois étages de l'échelle historique — prudent (réel composé), central
- * (géométrique composé, défaut), optimiste (moyenne arithmétique). Version
- * compacte verticale, adaptée à la section « Votre épargne » de la sidebar :
- * le sélecteur a quitté le haut de l'onglet Projection pour ne plus gâcher la
- * vue du résultat. Un bandeau rappelle que le défaut est la médiane
- * historique, pas la meilleure moyenne.
- */
 export function ScenarioSelector({ inputs, updateInput }: ScenarioSelectorProps) {
   const { tr, fmtDecimal } = useLang()
   const historical = getHistoricalDataset(inputs.historicalIndex)
@@ -60,9 +51,6 @@ export function ScenarioSelector({ inputs, updateInput }: ScenarioSelectorProps)
   const fmtRate = (r: number): string => `${fmtDecimal(r * 100, 2)} %`
   const groupRef = useRef<HTMLDivElement>(null)
 
-  // Roving tabindex + ←/→/Home/End (pattern radiogroup ARIA, identique au
-  // SegmentedControl « Tolérance au risque ») : seul le scénario actif est
-  // dans l'ordre de tabulation, les flèches déplacent sélection ET focus.
   const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].includes(e.key)) return
     e.preventDefault()

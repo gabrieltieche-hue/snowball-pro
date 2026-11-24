@@ -7,7 +7,6 @@ import { cn } from "../../utils/cn"
 export interface TabDef {
   id: string
   label: string
-  /** Libellé court affiché sous `sm` — évite trois rangées d'onglets sur téléphone. */
   shortLabel?: string
   icon?: LucideIcon
 }

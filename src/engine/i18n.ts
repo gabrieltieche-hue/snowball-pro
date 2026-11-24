@@ -1,17 +1,3 @@
-/**
- * i18n minimaliste et pur (v6.12.0) — une seule langue ajoutée : l'anglais.
- *
- * Principe : le dictionnaire anglais est INDEXÉ PAR LE TEXTE FRANÇAIS exact.
- * `tr("en", "Durée")` → "Duration" ; `tr("fr", …)` (ou une entrée manquante)
- * retourne le texte français inchangé. Avantages :
- *  - zéro invention de clés : le JSX garde le texte français (tests existants
- *    intacts, fallback naturel si une traduction manque) ;
- *  - une même chaîne française partout → une seule entrée (cohérence).
- * Placeholders `{x}` pour les libellés dynamiques ("{n} ans").
- *
- * La langue par défaut est TOUJOURS le français : toute fonction sans langue
- * explicite (moteur, tests, composants hors provider) reste identique à avant.
- */
 export type Lang = "fr" | "en"
 
 export const LANGS: { id: Lang; label: string; flag: string }[] = [
@@ -19,14 +5,12 @@ export const LANGS: { id: Lang; label: string; flag: string }[] = [
   { id: "en", label: "English", flag: "🇬🇧" },
 ]
 
-/** Locale Intl pour chaque langue (formatage des nombres, dates…). */
 export const LANG_LOCALE: Record<Lang, string> = {
   fr: "fr-FR",
   en: "en-US",
 }
 
 const EN: Record<string, string> = {
-  // ─── Application : en-tête, onglets, bandeaux ───────────────────────────────
   "Simulateur patrimonial": "Wealth simulator",
   Projection: "Projection",
   "Robustesse de votre plan": "Plan robustness",
@@ -54,7 +38,6 @@ const EN: Record<string, string> = {
   "Exporter la simulation": "Export the simulation",
   "Options d'export": "Export options",
 
-  // ─── Barre d'actions ────────────────────────────────────────────────────────
   "Annuler (⌘Z)": "Undo (⌘Z)",
   "Annuler la dernière modification": "Undo last change",
   Annuler: "Cancel",
@@ -76,7 +59,6 @@ const EN: Record<string, string> = {
     "Reset to default settings? Your simulations and snapshots in this workspace will be erased.",
   Réinitialiser: "Reset",
   "Tout réinitialiser": "Reset everything",
-  // ─── Correction d'erreurs (refonte header) ─────────────────────────────────
   "Problèmes à corriger": "Issues to fix",
   "Corriger automatiquement": "Fix automatically",
   Corriger: "Fix",
@@ -84,7 +66,6 @@ const EN: Record<string, string> = {
   "{n} erreurs à corriger": "{n} errors to fix",
   "{n} avertissement à corriger": "{n} warning to fix",
   "{n} avertissements à corriger": "{n} warnings to fix",
-  // ─── Partage (boutons réseaux — v6.13.0) ───────────────────────────────────
   Partager: "Share",
   "Partager sur X (Twitter)": "Share on X (Twitter)",
   "Partager sur WhatsApp": "Share on WhatsApp",
@@ -95,7 +76,6 @@ const EN: Record<string, string> = {
   avertissement: "warning",
   avertissements: "warnings",
 
-  // ─── Export ────────────────────────────────────────────────────────────────
   Exporter: "Export",
   "Export CSV": "CSV export",
   "Tableau année par année": "Year-by-year table",
@@ -107,7 +87,6 @@ const EN: Record<string, string> = {
     "Made with Snowball Pro — simulate your own savings plan for free:",
   "Votre scénario partageable :": "Your shareable scenario:",
 
-  // ─── Échelles de valeurs ───────────────────────────────────────────────────
   "sur le compte": "on the account",
   "sur le compte en {year}": "on the account in {year}",
   "en euros d'aujourd'hui": "in today's euros",
@@ -117,7 +96,6 @@ const EN: Record<string, string> = {
   "Total épargné": "Total saved",
   "Gains de la bourse": "Stock market gains",
 
-  // ─── Raccourcis chiffrés courants ──────────────────────────────────────────
   "{n} an": "{n} year",
   "{n} ans": "{n} years",
   "{n} mois": "{n} months",
@@ -146,7 +124,6 @@ const EN: Record<string, string> = {
   "Après impôt théorique": "After theoretical tax",
   "En € d'aujourd'hui": "In today's €",
 
-  // ─── Enveloppes fiscales ───────────────────────────────────────────────────
   "Compte-titres ordinaire": "Ordinary securities account",
   "Plan d'épargne en actions": "Stock savings plan (PEA)",
   "Assurance-vie": "Life insurance (AV)",
@@ -160,13 +137,11 @@ const EN: Record<string, string> = {
   "Après 8 ans : abattement, puis 7,5 % + cotisations sociales":
     "After 8 years: allowance, then 7.5% + social contributions",
 
-  // ─── Snapshots ─────────────────────────────────────────────────────────────
   "Aucun état sauvegardé": "No saved state",
   "Sauvegarder un snapshot": "Save a snapshot",
   "Supprimer ce snapshot": "Delete this snapshot",
   "Confirmer la suppression": "Confirm deletion",
 
-  // ─── Scénarios de rendement ────────────────────────────────────────────────
   Prudent: "Conservative",
   Central: "Central",
   Optimiste: "Optimistic",
@@ -179,7 +154,6 @@ const EN: Record<string, string> = {
   Équilibré: "Balanced",
   Audacieux: "Bold",
 
-  // ─── Modèles de retrait (rente) ────────────────────────────────────────────
   "Règle des 4 %": "4% rule",
   "Retrait prudent de 4 %/an (Bengen)": "Conservative 4%/year withdrawal (Bengen)",
   "Très prudent": "Very conservative",
@@ -189,7 +163,6 @@ const EN: Record<string, string> = {
   "Montant fixe mensuel choisi": "Chosen fixed monthly amount",
   "Modèle de retrait": "Withdrawal model",
 
-  // ─── Stress tests historiques ──────────────────────────────────────────────
   "Choc pétrolier 1973-74": "Oil shock 1973-74",
   "−30 % puis −31 % deux années de suite, avec 9-14 % d'inflation (stagflation)":
     "−30% then −31% two years in a row, with 9-14% inflation (stagflation)",
@@ -201,7 +174,6 @@ const EN: Record<string, string> = {
   Survit: "Survives",
   Épuisé: "Depleted",
 
-  // ─── Jalons ────────────────────────────────────────────────────────────────
   "Premier 100k": "First 100k",
   "500k investissables": "500k investable",
   "Cap du million": "Million mark",
@@ -209,7 +181,6 @@ const EN: Record<string, string> = {
   "Liberté financière": "Financial freedom",
   "Les gains dépassent les versements": "Gains exceed contributions",
 
-  // ─── Fiscalité ─────────────────────────────────────────────────────────────
   "Votre impôt théorique (si vente totale)": "Your theoretical tax (if fully sold)",
   "Gains avant impôts (brut)": "Gains before tax (gross)",
   "Impôt sur versements PER déduits": "Tax on deducted PER contributions",
@@ -219,7 +190,6 @@ const EN: Record<string, string> = {
   "Gains après impôts": "After-tax gains",
   Barème: "Progressive scale",
 
-  // ─── KPI ───────────────────────────────────────────────────────────────────
   "Rendement net / an": "Net return / year",
   "Gain par risque": "Return per risk",
   "Multiplié par": "Multiplied by",
@@ -229,7 +199,6 @@ const EN: Record<string, string> = {
   "Frais payés": "Fees paid",
   "Pouvoir d'achat conservé": "Purchasing power retained",
 
-  // ─── Statistiques clés ─────────────────────────────────────────────────────
   "Statistiques clés": "Key statistics",
   "Votre capital en détail": "Your capital in detail",
   "Rendement brut appliqué": "Gross return applied",
@@ -238,7 +207,6 @@ const EN: Record<string, string> = {
   "Frais débités au total": "Total fees deducted",
   "Capital perdu à cause des frais": "Capital lost to fees",
 
-  // ─── Divers / UI générique ─────────────────────────────────────────────────
   Fermer: "Close",
   Aide: "Help",
   "Copier le lien": "Copy link",
@@ -261,7 +229,6 @@ const EN: Record<string, string> = {
   "médiane historique": "historical median",
   "cible BCE": "ECB target",
   "médiane de la période": "period median",
-  // ─── Sidebar ───────────────────────────────────────────────────────────────
   "Sections de réglages": "Settings sections",
   Réglages: "Settings",
   "Votre épargne": "Your savings",
@@ -352,7 +319,6 @@ const EN: Record<string, string> = {
   "Les rendements rejoués sont ceux du MSCI World (1970–2025).":
     "The returns replayed are those of the MSCI World (1970–2025).",
 
-  // ─── QuickStart / Snapshots / divers ───────────────────────────────────────
   "Commencez ici — profils de départ": "Get started — starter profiles",
   "Commencez ici — choisissez un profil de départ": "Get started — pick a starter profile",
   "Fermer les profils de départ": "Close starter profiles",
@@ -393,7 +359,6 @@ const EN: Record<string, string> = {
   "Courtage sur chaque versement": "Brokerage on each contribution",
   "% par versement": "% per contribution",
   "Frais de gestion pilotée": "Managed management fees",
-  // ─── Héro, synthèse, statistiques ──────────────────────────────────────────
   "Votre patrimoine estimé": "Your estimated wealth",
   "{n} ans · {year}": "{n} years · {year}",
   "en euros d'aujourd'hui (pouvoir d'achat)": "in today's euros (purchasing power)",
@@ -487,7 +452,6 @@ const EN: Record<string, string> = {
   "Limité au maximum ({max})": "Capped at the maximum ({max})",
   "Limité au minimum ({min})": "Capped at the minimum ({min})",
 
-  // ─── Graphiques ────────────────────────────────────────────────────────────
   "Projection de votre capital": "Projection of your capital",
   "Projection de votre capital — montants par année": "Projection of your capital — amounts per year",
   "Gains (bourse)": "Gains (market)",
@@ -531,7 +495,6 @@ const EN: Record<string, string> = {
   "Scénario A": "Scenario A",
   "Scénario B": "Scenario B",
 
-  // ─── Tableaux, jalons, histogramme, méthodologie, comparaison ──────────────
   "Vos étapes clés": "Your key milestones",
   "Épargnez plus ou allongez la durée pour atteindre vos premières étapes.":
     "Save more or extend the duration to reach your first milestones.",
@@ -605,7 +568,6 @@ const EN: Record<string, string> = {
   "« Versements » = capital initial (ligne « Départ ») + épargne mensuelle. Les impôts correspondent à l'impôt théorique si le portefeuille était liquidé à chaque date ; ils ne sont pas des impôts cumulés réellement payés et ne deviennent dus qu'à la revente — leur total n'est donc pas affiché (non cumulable). Seuls les versements et les frais se cumulent.":
     "“Contributions” = starting capital (the “Start” row) + monthly savings. Taxes correspond to the theoretical tax if the portfolio were liquidated at each date; they are not actually paid accumulated taxes and only become due upon sale — their total is therefore not displayed (non-accumulable). Only contributions and fees accumulate.",
 
-  // ─── Onglet Rente & Retraite (décaissement) ────────────────────────────────
   "Simulation de décaissement & rente": "Withdrawal & annuity simulation",
   "Analysez la soutenabilité de vos retraits sur": "Check how sustainable your withdrawals are over",
   "via une simulation Monte-Carlo.": "using a Monte-Carlo simulation.",
@@ -825,7 +787,6 @@ const EN: Record<string, string> = {
   "Capital le plus bas": "Lowest capital",
   "Total retiré sur la période": "Total withdrawn over the period",
 
-  // ─── Compléments divers (sidebar, formulaires, onglets) ────────────────────
   "Frais de l'assurance-vie": "Life insurance fees",
   Snapshot: "Snapshot",
   "Paramètres avancés": "Advanced settings",
@@ -837,7 +798,6 @@ const EN: Record<string, string> = {
   "Détail année par année": "Year-by-year detail",
   "Voir le détail annuel": "See annual details",
 
-  // ─── Onglet Objectif d'épargne ─────────────────────────────────────────────
   "Objectif d'épargne": "Savings goal",
   "Vous savez combien vous voulez avoir plus tard : l'app calcule combien épargner chaque mois (et quel rendement de la bourse viser) pour y arriver.":
     "You know how much you want later: the app calculates how much to save each month (and what market return to target) to get there.",
@@ -845,7 +805,6 @@ const EN: Record<string, string> = {
   "Reprend le capital, la durée, l'épargne et le rendement (scénario courant) de l'onglet Simulateur — l'objectif n'est plus une calculatrice séparée.":
     "Takes the capital, duration, savings and return (current scenario) from the Simulator tab — the goal is no longer a separate calculator.",
   "Objectif (€)": "Goal (€)",
-  // ─── Landing : démo éditable du héro (2.1) ─────────────────────────────────
   "Montant initial (€)": "Initial amount (€)",
   "Versement mensuel (€)": "Monthly payment (€)",
   "Durée (ans)": "Duration (years)",
@@ -914,7 +873,6 @@ const EN: Record<string, string> = {
   "garantit l'objectif même dans les pires périodes — c'est le « budget sécurité ». Recalculez après avoir changé vos paramètres.":
     "guarantees the goal even in the worst periods — it's the “safety budget”. Recompute after changing your settings.",
 
-  // ─── Onglet Monte Carlo ────────────────────────────────────────────────────
   "Mauvaise période de bourse (P10)": "Bad market period (P10)",
   "P10 = percentile 10 : seuls 10 % des scénarios finissent avec MOINS que ce montant. C'est le cas défavorable — 9 fois sur 10, vous ferez mieux.":
     "P10 = 10th percentile: only 10% of scenarios end with LESS than this amount. It's the unfavorable case — 9 times out of 10 you'll do better.",
@@ -972,7 +930,6 @@ const EN: Record<string, string> = {
   "1 cas sur 10 fait encore mieux": "Only 1 case out of 10 does even better",
   "euros d'aujourd'hui": "today's euros",
 
-  // ─── Rapport patrimonial (PDF) ─────────────────────────────────────────────
   "Capital de départ": "Starting capital",
   "Épargne mensuelle": "Monthly savings",
   Durée: "Duration",
@@ -1021,7 +978,6 @@ const EN: Record<string, string> = {
   "Simulation indicative et non contractuelle — ne constitue pas un conseil financier. Les résultats dépendent des hypothèses saisies (capital, épargne, durée, frais, scénario). Données 100 % locales.":
     "Indicative, non-contractual simulation — not financial advice. Results depend on the entered assumptions (capital, savings, duration, fees, scenario). 100% local data.",
 
-  // ─── Landing page ──────────────────────────────────────────────────────────
   "réel, après inflation": "real, after inflation",
   "krachs inclus · défaut": "crashes included · default",
   "moyenne des années": "average of years",
@@ -1056,12 +1012,9 @@ const EN: Record<string, string> = {
     "Real numbers, not promises: every figure on this page is computed live by the engine, on the real MSCI World 1970-2025 returns — crashes included, French 2026 taxation.",
   "Les autres simulateurs supposent un rendement fixe.": "Other simulators assume a fixed return.",
   "Nous, on rejoue 100 ans de vraie histoire, krachs inclus.": "We replay 100 years of real history, crashes included.",
-  // ─── Landing v6.22.1 : carte démo compacte ──────────────────────────────
-  // ─── Landing v6.24.0 : onboarding v8 « le chiffre d'abord » ──────────────
   "Votre chiffre apparaît dès la première réponse": "Your number appears from the very first answer",
   "L'onboarding est refondu : chaque réponse recalcule une projection en direct (chiffre, courbe, krachs inclus), une révélation plein écran met en scène le résultat, et une visite guidée en 3 bulles présente l'app sur votre propre simulation. Le tutoriel passif de 5 écrans disparaît.":
     "Onboarding redesigned: every answer recomputes a live projection (number, chart, crashes included), a full-screen reveal stages the result, and a 3-bubble guided tour introduces the app on your own simulation. The passive 5-screen tutorial is gone.",
-  // ─── Landing v6.23.0 : retraite 2008 + mobile allégé ─────────────────────
   "La retraite en 2008 + l'app mobile allégée": "Retiring in 2008 + a lighter mobile app",
   "Nouvelle démo landing : choisissez votre année de retraite (1973, 2000 ou 2008) et votre capital, le moteur rejoue la crise réelle — rente de 4 %, inflation, garde-fous. Côté mobile : en-tête compact, onglets sur une rangée, réglages en tiroir, et les explications secondaires rangées pour ne garder que l'essentiel.":
     "New landing demo: pick your retirement year (1973, 2000 or 2008) and your capital, and the engine replays the real crisis — 4% withdrawal, inflation, guardrails. On mobile: compact header, single-row tabs, settings in a drawer, and secondary explanations tucked away to keep only what matters.",
@@ -1070,15 +1023,12 @@ const EN: Record<string, string> = {
     "The hero simulation card is compacted (shorter chart, tighter spacing): the “Start from this simulation” button is visible on arrival, no scrolling needed.",
   "© 2026 Snowball Pro · v6.24.0 · Données 100 % locales · Fait avec les rendements réels, pas des promesses.":
     "© 2026 Snowball Pro · v6.24.0 · 100% local data · Made with real returns, not promises.",
-  // ─── Landing v6.22 : démo éditable du héro (2.1) ─────────────────────────
   "La démo du héro devient éditable": "The hero demo becomes editable",
   "Le héro n'est plus une vitrine : 3 curseurs (montant initial, versement mensuel, durée) recalculent le vrai moteur en direct, avec le sélecteur Prudent/Central/Optimiste et le bouton « Repartir de cette simulation » qui pré-remplit l'app via deep-link #s=.":
     "The hero is no longer a showcase: 3 sliders (initial amount, monthly payment, duration) recompute the real engine live, with the Cautious/Central/Optimistic switch and the “Start from this simulation” button that pre-fills the app via a #s= deep link.",
-  // ─── Landing v6.19 : header épuré + correction automatique ──────────────
   "Header épuré : un CTA + l'erreur se corrige seule": "Clean header: one CTA + errors fix themselves",
   "Le simulateur respire : un seul bouton doré (« Nouvelle simulation »), les actions secondaires rangées dans « ⋯ » (le thème Sombre/Clair reste à portée), et l'avertissement ⚠ est maintenant actionnable — un clic l'explique simplement, et « Corriger automatiquement » corrige tout seul (bornes + cohérence âge/durée/retraite), avec Annuler ⌘Z pour revenir en arrière.":
     "The simulator breathes: a single golden button (“New simulation”), secondary actions tucked into “⋯” (the Dark/Light theme stays one click away), and the ⚠ warning is now actionable — one click explains it simply, and “Fix automatically” fixes everything by itself (bounds + age/duration/retirement coherence), with Undo ⌘Z to step back.",
-  // ─── Landing v6.18 : tableau honnête + objectif inversé + changelog ───────
   "Comment on se compare": "How we compare",
   Comparaison: "Comparison",
   "Le tableau honnête + l'objectif inversé": "The honest comparison table + the reverse goal",
@@ -1124,7 +1074,6 @@ const EN: Record<string, string> = {
   "Toutes les versions": "All versions",
   "Dernières évolutions": "Latest releases",
   Changelog: "Changelog",
-  // ─── Landing v6.19 : replay des krachs (3.2) + manifeste (5.2) ────────────
   "Vos 100 € face aux krachs": "Your €100 against the crashes",
   "Nouvelle section signature : choisissez 2000, 2008 ou 2022 et regardez 100 € investis plonger puis revenir — sur le vrai MSCI World, rejoué année par année (2008 : −37 %, retour en 2012 ; 2000 : la décennie perdue, retour en 2013). S'y ajoute le manifeste « Ce que nous ne faisons pas » : pas de rendement garanti, pas de conseil, pas de vente de données, pas de compte obligatoire, pas de pub.":
     "New signature section: pick 2000, 2008 or 2022 and watch €100 invested crash and recover — on the real MSCI World, replayed year by year (2008: −37%, back in 2012; 2000: the lost decade, back in 2013). Plus the “What we don't do” manifesto: no guaranteed returns, no advice, no data selling, no mandatory account, no ads.",
@@ -1140,7 +1089,6 @@ const EN: Record<string, string> = {
   "Replay indisponible pour cette année.": "Replay unavailable for this year.",
   "100 € investis en début d'année · MSCI World Net Return EUR, dividendes nets réinvestis · avant frais, fiscalité et versements supplémentaires.":
     "€100 invested at the start of the year · MSCI World Net Return EUR, net dividends reinvested · before fees, tax and additional contributions.",
-  // ─── Mobile (v6.23) : header compact, tiroir réglages, onglets courts ─────
   Calculer: "Calculate",
   "Modifiez vos chiffres : le résultat se met à jour instantanément.":
     "Change your numbers: the result updates instantly.",
@@ -1154,7 +1102,6 @@ const EN: Record<string, string> = {
   Robustesse: "Robustness",
   Rente: "Annuity",
   Simulations: "Simulations",
-  // ─── Landing : la retraite en pleine crise (5.3) ──────────────────────────
   "Et si vous preniez votre retraite en 2008 ?": "What if you retired in 2008?",
   "La question que personne ne pose": "The question nobody asks",
   "Année de départ à la retraite": "Retirement start year",
@@ -1309,7 +1256,6 @@ const EN: Record<string, string> = {
   "Capital final ({year}) :": "Final capital ({year}):",
   Croissance: "Growth",
 
-  // ─── Messages de validation (affichés via tr au lieu du moteur) ────────────
   "Le capital initial ne peut pas être négatif": "Starting capital cannot be negative",
   "Capital initial très élevé : limité à 100 M€ pour le calcul":
     "Very high starting capital: capped at €100M for the calculation",
@@ -1338,7 +1284,6 @@ const EN: Record<string, string> = {
   "Très ambitieux": "Very ambitious",
   "Objectif irréaliste": "Unrealistic goal",
 
-  // ─── Auth (compte local) ───────────────────────────────────────────────────
   "Votre nom est requis.": "Your name is required.",
   "L'adresse email est requise.": "Email address is required.",
   "Au moins 8 caractères.": "At least 8 characters.",
@@ -1450,7 +1395,6 @@ const EN: Record<string, string> = {
   Quantalys: "Quantalys",
   Tarifs: "Pricing",
 
-  // ─── Onboarding v7 : tutoriel + questionnaire « Nouvelle simulation » ──────
   "Bienvenue — présentation de Snowball Pro": "Welcome — introduction to Snowball Pro",
   "Bienvenue sur Snowball Pro": "Welcome to Snowball Pro",
   "Votre épargne projetée dans l'avenir avec les vrais rendements de la bourse sur 100 ans — krachs compris. Des chiffres réels, expliqués simplement, sans promesse de rendement.":
@@ -1553,7 +1497,6 @@ const EN: Record<string, string> = {
   "Déplier les réglages avancés": "Expand advanced settings",
   "Replier les réglages avancés": "Collapse advanced settings",
 
-  // ─── Onboarding v8 « Le chiffre d'abord » : projection, révélation, tour ──
   "Bienvenue — créons votre première simulation": "Welcome — let's build your first simulation",
   "Répondez à quelques questions — votre projection se met à jour en direct.":
     "Answer a few questions — your projection updates live.",
@@ -1578,7 +1521,6 @@ const EN: Record<string, string> = {
     "Savings, fees, taxes: open advanced settings whenever you want. Your data stays on your device.",
 }
 
-/** Remplace les placeholders {x} d'un libellé. */
 export function interpolate(template: string, params?: Record<string, string | number>): string {
   if (!params) return template
   return template.replace(/\{(\w+)\}/g, (_, key: string) => {
@@ -1587,17 +1529,11 @@ export function interpolate(template: string, params?: Record<string, string | n
   })
 }
 
-/**
- * Traduit un libellé français. En français (ou si la traduction manque) le
- * texte est retourné inchangé — les placeholders {x} sont interpolés dans
- * les deux cas.
- */
 export function tr(lang: Lang, text: string, params?: Record<string, string | number>): string {
   const translated = lang === "en" ? (EN[text] ?? text) : text
   return interpolate(translated, params)
 }
 
-/** Court libellé de langue ("FR" / "EN") pour les boutons compacts. */
 export function langCode(lang: Lang): string {
   return lang === "fr" ? "FR" : "EN"
 }

@@ -27,8 +27,6 @@ import { Reveal } from "./Reveal"
 interface SimulationWizardProps {
   onCancel: () => void
   onComplete: (answers: WizardAnswers, name: string) => void
-  /** Vrai nouveau visiteur : parcours obligatoire mais agréable — pas de croix,
-   *  pas d'Échap. Le seul chemin est de répondre. */
   firstRun?: boolean
 }
 
@@ -50,21 +48,10 @@ const RISK_OPTIONS: { id: RiskLevel; label: string; desc: string }[] = [
   { id: "audacieux", label: "Croissance", desc: "J'accepte des variations pour viser plus haut" },
 ]
 
-/**
- * Questionnaire guidé « Le chiffre d'abord » (v8) : une question par écran, et
- * à CHAQUE réponse la projection en direct se met à jour (chiffre + courbe) —
- * le moteur tourne en aperçu sur les réponses partielles. À la fin, la
- * révélation plein écran met en scène le résultat avant de l'appliquer.
- * Premier run : parcours obligatoire mais agréable (pas de croix, pas d'Échap) ;
- * visiteur connu : fermable, réponses vierges à chaque ouverture.
- */
 export function SimulationWizard({ onCancel, onComplete, firstRun = false }: SimulationWizardProps) {
   const { tr, fmtCurrency } = useLang()
   const [answers, setAnswers] = useState<Partial<WizardAnswers>>({})
   const [name, setName] = useState("")
-  // « Autre / Autre montant » : l'étape où un champ libre est ouvert. Le
-  // brouillon est reset à chaque ouverture (v8 — avant, le montant saisi à une
-  // étape fuyait vers les suivantes).
   const [customStep, setCustomStep] = useState<StepId | null>(null)
   const [customDraft, setCustomDraft] = useState("")
   const [revealOpen, setRevealOpen] = useState(false)
@@ -87,12 +74,9 @@ export function SimulationWizard({ onCancel, onComplete, firstRun = false }: Sim
   const step = steps[stepIdx]
   const isLast = step === "name"
 
-  // La projection en direct : le moteur tourne sur les réponses partielles
-  // (défauts partagés avec le résultat final — aucun saut entre les deux).
   const previewInputs = useMemo(() => previewInputsFromAnswers(answers), [answers])
   const previewRows = useMemo(() => runSimulation(previewInputs), [previewInputs])
 
-  // Le nom par défaut suit les réponses (recalculé à chaque arrivée sur l'écran nom).
   const defaultName = useMemo(
     () => defaultSimulationName({ project: answers.project ?? null, duration: answers.duration ?? 25 }),
     [answers.project, answers.duration],
@@ -123,10 +107,6 @@ export function SimulationWizard({ onCancel, onComplete, firstRun = false }: Sim
     }
   }
 
-  // Réponses complètes = réponses + défauts du wizard. La révélation et le
-  // résultat final sont construits sur CET objet, l'aperçu sur les mêmes
-  // défauts : le chiffre affiché ne change pas entre la dernière question et
-  // la révélation.
   const completeAnswers = useMemo<WizardAnswers>(
     () => ({
       age: answers.age ?? WIZARD_DEFAULT_ANSWERS.age,
@@ -145,8 +125,6 @@ export function SimulationWizard({ onCancel, onComplete, firstRun = false }: Sim
 
   const next = () => {
     if (isLast) {
-      // La révélation d'abord — onComplete sera appelé par « Ouvrir ma
-      // simulation » (ou « Modifier mes réponses » ramène au questionnaire).
       setRevealOpen(true)
       return
     }
@@ -159,13 +137,10 @@ export function SimulationWizard({ onCancel, onComplete, firstRun = false }: Sim
   const pick = (s: StepId, value: unknown) => {
     set(s as keyof WizardAnswers, value as never)
     if (s === "hasCapital" && value === false) {
-      // « Non » → pas de montant : on enchaîne sur la suite.
       setStepIdx(i => Math.min(i + 1, steps.length - 1))
     }
   }
 
-  // Fermeture au clavier : jamais pour le vrai nouveau visiteur, jamais
-  // pendant la révélation (retour explicite à la place).
   useEffect(() => {
     if (firstRun || revealOpen) return
     const onKeyDown = (e: KeyboardEvent) => {
@@ -175,8 +150,6 @@ export function SimulationWizard({ onCancel, onComplete, firstRun = false }: Sim
     return () => window.removeEventListener("keydown", onKeyDown)
   }, [firstRun, revealOpen, onCancel])
 
-  // Focus le titre de l'étape (lecture d'écran ; le focus suit la progression,
-  // et revient sur la carte au retour depuis la révélation).
   useEffect(() => {
     containerRef.current?.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true })
   }, [step, revealOpen])
@@ -195,8 +168,6 @@ export function SimulationWizard({ onCancel, onComplete, firstRun = false }: Sim
           : "border-border hover:border-primary/40 hover:bg-glass-hover",
     )
 
-  // Champ libre (« Autre ») : ouverture avec la valeur déjà engagée pré-remplie,
-  // champ vidé → réponse retirée (le bouton Suivant se désactive).
   const openCustom = (s: StepId) => {
     const current = answers[s as "age" | "capital" | "monthly"]
     setCustomStep(s)
@@ -672,7 +643,6 @@ export function SimulationWizard({ onCancel, onComplete, firstRun = false }: Sim
   )
 }
 
-/** Titre d'étape — focusable par programme (le focus suit la progression). */
 function StepTitle({ title, sub }: { title: string; sub: string }) {
   return (
     <header>
@@ -687,8 +657,6 @@ function StepTitle({ title, sub }: { title: string; sub: string }) {
   )
 }
 
-/** Champ libre « Autre montant » : composant module-level (v8) — défini dans le
- *  corps du wizard, il était remonté à chaque frappe et perdait le focus. */
 function CustomAmountInput({
   id,
   label,

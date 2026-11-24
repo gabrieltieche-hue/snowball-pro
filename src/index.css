@@ -24,11 +24,6 @@
   --color-border-light: rgba(212, 175, 55, 0.18);
   --color-text: #f5f0e8;
   --color-text-muted: #a09888;
-  /* v6.8 — hiérarchie textuelle : dim (notes 9-11 px) doit être PLUS discret
-     que muted. Avant, les deux valeurs étaient quasi identiques (#a39a8c vs
-     #a09888) : la hiérarchie s'effondrait à un seul niveau. #8d8578 reste
-     AA 4,5:1 sur la surface sombre (~5,3:1). En mode clair l'ordre était déjà
-     correct (muted plus sombre que dim) — seul le sombre était inversé. */
   --color-text-dim: #8d8578;
   --color-glass: rgba(245, 240, 232, 0.03);
   --color-glass-hover: rgba(245, 240, 232, 0.06);
@@ -51,8 +46,6 @@
   body {
     font-family: var(--font-sans);
     background-color: var(--color-surface);
-    /* Fond dynamique v8 : double halo or + nappe basse + vignette. Le grain
-       est posé en ::before (SVG turbulence, 3% d'opacite) pour casser le flat. */
     background-image:
       radial-gradient(ellipse 70% 42% at 50% -10%, rgba(212, 175, 55, 0.1) 0%, transparent 62%),
       radial-gradient(ellipse 46% 34% at 88% 108%, rgba(201, 163, 36, 0.07) 0%, transparent 55%),
@@ -80,11 +73,6 @@
   .light-mode {
     color-scheme: light;
   }
-  /* I7 (v6.2) — indicateur de focus dans la charte. L'or pur était invisible
-     sur l'onglet actif (fond or) ; le bleu contrastait mais jurait avec la
-     palette. Double anneau : un liseré de la couleur de surface (creux
-     visuel) + un anneau or — lisible sur fond or, sur fond clair et dans les
-     deux thèmes (WCAG 2.4.7). */
   :focus-visible {
     outline: 2px solid var(--color-primary);
     outline-offset: 2px;
@@ -114,9 +102,6 @@
   .shadow-gold {
     box-shadow: 0 0 30px rgba(212, 175, 55, 0.1);
   }
-  /* Verre : dégradé vertical (plus clair en haut, comme éclairé par le
-     dessus) + liseré lumineux interne sur le bord haut — profondeur sans
-     ombre portée dure. */
   .glass {
     background: linear-gradient(180deg, rgba(245, 240, 232, 0.055) 0%, rgba(245, 240, 232, 0.028) 100%);
     backdrop-filter: blur(16px);
@@ -150,16 +135,10 @@
   .glass-gold-hover:hover {
     background: linear-gradient(135deg, rgba(212, 175, 55, 0.15), rgba(201, 163, 36, 0.06));
   }
-  /* Carte secondaire (v6.2) : les blocs de support (KPIs, jalons, frais…)
-     restent lisibles sans rivaliser avec la carte principale (héro, verdict).
-     Même rayon que glass (porté par les composants) — seule la surface
-     change : fond quasi transparent, bordure adoucie, pas d'ombre portée. */
   .card-subtle {
     background: color-mix(in srgb, var(--color-surface-50) 55%, transparent);
     border: 1px solid color-mix(in srgb, var(--color-border) 70%, transparent);
   }
-  /* Carte interactive : élévation douce au survol (mobile : le touch n'a pas
-     de hover — l'effet ne se déclenche qu'avec un vrai pointeur). */
   @media (hover: hover) {
     .card-interactive {
       transition:
@@ -176,7 +155,6 @@
         inset 0 1px 0 rgba(255, 255, 255, 0.07);
     }
   }
-  /* Balayage lumineux sur les boutons or (une seule animation, courte). */
   .btn-shine {
     position: relative;
     overflow: hidden;
@@ -228,8 +206,6 @@
     background-size: 200% 100%;
     animation: shimmer 3s ease-in-out infinite;
   }
-  /* Chiffres alignés : le mono s'occupe des montants — les chiffres doivent
-     être tabulaires pour que les colonnes de valeurs s'alignent. */
   .mono {
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
@@ -239,17 +215,12 @@
     height: 1px;
     background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.25), transparent);
   }
-  /* C1 — texte des boutons or : sombre en mode sombre (le blanc sur #d4af37
-     ne fait que 2.1:1), blanc en mode clair (or assombri #7c5e0a → 6.07:1). */
   .btn-gold-text {
     color: #221b06;
   }
-  /* C1 — rail de toggle « activé » : or assombri en mode sombre pour que le
-     point blanc respecte le contraste non-textuel 3:1 (WCAG 1.4.11). */
   .toggle-on {
     background: #8a6d1f;
   }
-  /* ── Landing v6.22 — kit visuel « wow » (pur CSS, single-file OK) ── */
   .text-gold-gradient {
     background: linear-gradient(135deg, #f0d992 0%, #d4af37 45%, #a8840d 100%);
     -webkit-background-clip: text;
@@ -309,7 +280,6 @@
   .compare-glow {
     filter: drop-shadow(0 0 8px rgba(74, 222, 128, 0.35));
   }
-  /* ── Graphiques v8 — rendu « excitant » (pur CSS/SVG, single-file OK) ── */
   .chart-end-pulse {
     transform-box: fill-box;
     transform-origin: center;
@@ -360,7 +330,6 @@
   --color-surface-100: #ece8de;
   --color-surface-200: #dedad0;
   --color-surface-300: #d0cbc0;
-  /* M10 — bordures renforcées en mode clair (0.06 était quasi invisible) */
   --color-border: rgba(0, 0, 0, 0.12);
   --color-border-light: rgba(0, 0, 0, 0.16);
   --color-text: #1a1816;
@@ -369,10 +338,6 @@
   --color-primary: #7c5e0a;
   --color-primary-dark: #624a08;
   --color-primary-light: #996f09;
-  /* M18 — warning clair assombri (#8a6508 au lieu de #b8860b) : le texte
-     ambre sur crème passait sous le seuil AA 4,5:1 (2,9:1). #8a6508 atteint
-     4,75:1 — utilisé par « Euros d'aujourd'hui », le rappel de réglage
-     « Krach simulé » et la colonne « En € d'aujourd'hui ». */
   --color-accent: #8a6300;
   --color-warning: #8a6508;
   --color-danger: #b83a3a;
@@ -552,8 +517,6 @@
   background: rgba(212, 175, 55, 0.32);
 }
 
-/* Curseurs : rail épais arrondi ; la partie « remplie » est posée en style
-   inline par SliderInput (dégradé or → piste) pour un retour immédiat. */
 input[type="range"] {
   -webkit-appearance: none;
   appearance: none;
@@ -600,8 +563,6 @@ input[type="range"]::-moz-range-thumb {
   box-shadow: 0 0 16px rgba(212, 175, 55, 0.35);
 }
 
-/* I7 — indicateur de focus visible sur les sliders (le range a outline:none).
-   Même langage que le focus global v6.2 : creux de surface + anneau or. */
 input[type="range"]:focus-visible {
   outline: none;
 }
@@ -617,8 +578,6 @@ input[type="range"]:focus-visible::-moz-range-thumb {
     0 0 0 4px var(--color-primary);
 }
 
-/* M8 — machines sans backdrop-filter : les panneaux restent lisibles (fond
-   légèrement opacifié) au lieu d'un flou absent qui laisse tout transparaître */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .glass,
   .glass-strong,
@@ -636,9 +595,6 @@ input[type="range"]:focus-visible::-moz-range-thumb {
     background: white !important;
     color: black !important;
   }
-  /* I5 — « Rapport PDF » cassé en mode sombre : les SVG Recharts gardaient
-     le thème sombre (ticks/légendes claires sur papier blanc). Les attributs
-     de présentation SVG sont surclassés par les propriétés CSS. */
   .recharts-surface text {
     fill: #1f2937 !important;
   }
@@ -655,11 +611,6 @@ input[type="range"]:focus-visible::-moz-range-thumb {
   }
 }
 
-/* ============ Rapport PDF patrimonial (PISTES V6.1 — idée 2) ============ */
-/* À l'écran : le rapport vit HORS-ÉCRAN avec une largeur fixe (794 px ≈ A4 à
-   96 dpi) — il doit garder une largeur mesurable pour que Recharts dessine
-   correctement le graphe avant l'impression (un display:none donnerait un
-   conteneur de largeur 0 et un graphique vide). */
 .report-print-only {
   position: absolute;
   left: -10000px;
@@ -669,8 +620,6 @@ input[type="range"]:focus-visible::-moz-range-thumb {
 }
 
 @media print {
-  /* Le shell de l'app (en-tête, réglages, onglets) disparaît : seul le
-     rapport s'imprime. */
   .app-shell {
     display: none !important;
   }
@@ -680,22 +629,17 @@ input[type="range"]:focus-visible::-moz-range-thumb {
     top: auto;
     width: 100%;
   }
-  /* Le rapport impose SON thème clair (palette figée dans le composant) :
-     aucune variable sombre de l'app ne doit fuir sur le papier. */
   .report-print-only,
   .report-print-only * {
     color-scheme: light;
   }
-  /* Les fonds de cartes (bg-gray-50, teintes) s'impriment : sans ça, la
-     plupart des navigateurs les ignorent par défaut. */
   .report-print-only {
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
   }
-  /* Page de garde = une page pleine, puis chaque grande section suit. */
   .report-page {
     break-after: page;
-    min-height: 269mm; /* A4 (297 mm) − marges 14 mm × 2 */
+    min-height: 269mm;
   }
   .report-table tr {
     break-inside: avoid;
@@ -706,7 +650,6 @@ input[type="range"]:focus-visible::-moz-range-thumb {
   }
 }
 
-/* M4 — WCAG 2.2.2 : couper les animations pour qui les refuse (vestibulaire) */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -718,10 +661,6 @@ input[type="range"]:focus-visible::-moz-range-thumb {
   }
 }
 
-/* iOS : Safari zoome au focus sur tout champ < 16 px (même règle qu'Apple
-   recommande). Filet de sécurité global — les composants (SmartInput,
-   TextField) appliquent déjà text-base sur mobile, mais un champ oublié ne
-   doit jamais déclencher le zoom. email/password/tel inclus (écrans auth). */
 @media (max-width: 640px) {
   input[type="text"],
   input[type="number"],
@@ -735,15 +674,6 @@ input[type="range"]:focus-visible::-moz-range-thumb {
   }
 }
 
-/* Mobile/iOS :
-   - -webkit-text-size-adjust : interdit le « font inflation » de Safari sur
-     les rotations paysage/portrait (texte qui explose hors des cartes).
-   - touch-action: manipulation : supprime le délai 300 ms et le zoom au
-     double-tap sur les contrôles (le zoom reste sur le reste de la page).
-   - Zones de sécurité iPhone (encoche / barre d'accueil) : en PWA standalone
-     ou Capacitor (viewport-fit=cover), le contenu ne doit jamais passer
-     sous la barre d'état ni l'indicateur d'accueil. env() vaut 0 partout
-     ailleurs : aucun effet sur desktop ni dans le navigateur standard. */
 html {
   -webkit-text-size-adjust: 100%;
 }
@@ -770,12 +700,7 @@ select {
   background-color: var(--color-surface-50) !important;
 }
 
-/* ============ LANDING REFONTE v7 — kit « en jette » (pur CSS, single-file OK) ============
-   Principes : identité or/ivoire conservée, 3 niveaux de surface max,
-   rythme vertical systématique, mobile-first, reduced-motion respecté. */
-
 @layer utilities {
-  /* Aurores d'ambiance (héro + final) : 2 blobs flous, zero image. */
   .aurora {
     position: absolute;
     inset: 0;
@@ -810,7 +735,6 @@ select {
     background: radial-gradient(closest-side, rgba(153, 111, 9, 0.08), transparent 70%);
   }
 
-  /* Fenêtre app du héro : barre titre + corps. */
   .app-window {
     border-radius: 24px;
     overflow: hidden;
@@ -829,7 +753,6 @@ select {
     border-radius: 9999px;
   }
 
-  /* Eyebrow section : pastille + ligne. */
   .section-eyebrow {
     display: inline-flex;
     align-items: center;
@@ -848,7 +771,6 @@ select {
     background: linear-gradient(90deg, var(--color-primary), transparent);
   }
 
-  /* Sliders XXL landing : zone tactile 44px, pouce 22px. */
   .slider-xxl input[type="range"] {
     height: 10px;
   }
@@ -861,7 +783,6 @@ select {
     height: 22px;
   }
 
-  /* Tableau honnête → cartes sur mobile, 100% CSS (pas de duplication JSX). */
   @media (max-width: 767px) {
     .compare-table thead {
       display: none;
@@ -902,7 +823,6 @@ select {
     }
   }
 
-  /* Halo chiffres héro/krach : lisible sans écraser le reste. */
   .stat-glow {
     text-shadow: 0 0 32px rgba(212, 175, 55, 0.28);
   }
@@ -910,7 +830,6 @@ select {
     text-shadow: none;
   }
 
-  /* Barre de progression scroll (header). */
   .scroll-progress {
     position: absolute;
     left: 0;
@@ -921,7 +840,6 @@ select {
     background: linear-gradient(90deg, var(--color-primary-light), var(--color-primary));
   }
 
-  /* Back-to-top. */
   .back-to-top {
     position: fixed;
     right: 16px;
@@ -943,7 +861,6 @@ select {
 }
 
 @layer utilities {
-  /* Hero dingue : panneau encre + faisceaux or + millimetre lumineux. */
   .hero-dingue {
     --color-text: #f5f0e8;
     --color-text-muted: #cfc4b0;

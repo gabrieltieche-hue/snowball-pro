@@ -9,22 +9,11 @@ const H = 185
 const PAD = { top: 12, right: 14, bottom: 22, left: 14 }
 
 interface HeroChartProps {
-  /** Séries déjà calculées par l'appelant (démo interactive du héro). */
   rows?: YearRow[]
-  /** Réglages correspondants (durée, versement…). Défaut : moteur sur les défauts. */
   inputs?: SimulationInputs
-  /** Sous-texte « Capital final / Croissance ». Le héro interactif le remplace
-   * par son propre bloc de résultat (nombre magique + décomposition). */
   footer?: boolean
 }
 
-/**
- * Graphique du héro de la landing — PAS une maquette : il exécute le vrai
- * moteur (`runSimulation` sur les réglages par défaut) et dessine la courbe
- * d'équité en SVG pur (léger, déterministe, fidèle à l'app). Quand `rows` et
- * `inputs` sont fournis, il dessine les données de l'appelant (le héro
- * interactif change de scénario sans recalculer ici).
- */
 export function HeroChart({ rows: providedRows, inputs: providedInputs, footer = true }: HeroChartProps = {}) {
   const { tr, fmtCurrency, locale } = useLang()
   const { rows, inputs, last } = useMemo(() => {

@@ -7,16 +7,6 @@ const H = 240
 const PAD = { top: 16, right: 12, bottom: 20, left: 12 }
 const EASE: [number, number, number, number] = [0.16, 1, 0.3, 1]
 
-/**
- * Courbe du replay des krachs (3.2) : 100 € investis au 1er janvier d'une
- * année, valeur fin d'année par fin d'année — le VRAI MSCI World EUR, rien
- * d'inventé (creux, baisse et retour viennent de `replayCrashFrom`).
- *
- * Tracé or + aire dégradée, baseline « 100 € » en pointillés, dessin animé
- * (pathLength) à chaque changement d'année. En test (framer-motion mocké :
- * props d'animation filtrées), le tracé est statique et complet — la logique
- * reste 100 % testable.
- */
 export function CrashChart({ replay }: { replay: CrashReplay }) {
   const { tr } = useLang()
   const values = replay.values

@@ -1,12 +1,5 @@
 import type { SimulationInputs } from "../types"
 
-/**
- * Cible de « Corriger l'erreur » pour chaque champ validé (validation.ts).
- * Un champ vit soit dans un onglet dédié (TAB_FIELD), soit dans une section
- * accordéon de la sidebar (FIELD_SECTION) avec éventuellement un input à
- * focus (FIELD_INPUT_ID, id du <input type="range"> de SliderInput).
- * Source de vérité unique — les ids doivent rester alignés sur Sidebar.tsx.
- */
 export type FieldSectionId = "epargne" | "avance" | "compte" | "frais" | "profil"
 
 export const TAB_FIELD: Partial<Record<keyof SimulationInputs, "goal" | "rente">> = {

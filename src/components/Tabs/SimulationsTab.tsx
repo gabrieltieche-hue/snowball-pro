@@ -14,11 +14,6 @@ interface SimulationsTabProps {
   onRemove: (id: string) => void
 }
 
-/**
- * Bibliothèque « Mes simulations » (v7) : la simulation en cours (éditable,
- * badge « En cours ») + les simulations sauvegardées par le questionnaire ou
- * manuellement. Ouvrir / renommer / supprimer — suppression en deux temps.
- */
 export function SimulationsTab({
   inputs,
   rows,
@@ -35,8 +30,6 @@ export function SimulationsTab({
   const [confirmingId, setConfirmingId] = useState<string | null>(null)
   const confirmTimerRef = useRef<number | null>(null)
 
-  // Capital réel des simulations sauvegardées — calculé par le vrai moteur,
-  // jamais en dur (philosophie produit).
   const computed = useMemo(
     () =>
       snapshots.map(snap => {

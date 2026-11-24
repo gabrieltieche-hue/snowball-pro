@@ -1,9 +1,3 @@
-/**
- * Piège de focus léger pour les overlays modaux (onboarding v8) : Tab /
- * Shift+Tab bouclent sur les éléments focusables du conteneur. Aucune
- * dépendance externe, aucun effet de bord si le conteneur est vide
- * (contenu transitoire, jsdom).
- */
 import { useCallback } from "react"
 import type { KeyboardEvent as ReactKeyboardEvent, RefObject } from "react"
 

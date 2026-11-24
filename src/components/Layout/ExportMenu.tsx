@@ -5,15 +5,9 @@ interface ExportPanelProps {
   onExportCSV: () => void
   onExportJSON: () => void
   onPrint: () => void
-  /** Appelé après chaque action — ferme le menu « ⋯ » qui héberge le panneau. */
   onDone: () => void
 }
 
-/**
- * Panneau d'export (refonte header) : les trois formats (CSV, JSON, Rapport
- * PDF) vivent désormais dans un sous-panneau du menu « ⋯ », sans trigger ni
- * logique de fermeture — `onDone` laisse le menu parent refermer.
- */
 export function ExportPanel({ onExportCSV, onExportJSON, onPrint, onDone }: ExportPanelProps) {
   const { tr } = useLang()
 

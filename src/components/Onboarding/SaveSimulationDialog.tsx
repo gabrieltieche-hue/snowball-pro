@@ -7,11 +7,6 @@ interface SaveSimulationDialogProps {
   onCancel: () => void
 }
 
-/**
- * Dialogue v7 — avant de créer une nouvelle simulation alors que la simulation
- * en cours a des changements non sauvegardés : proposer de la figer (snapshot)
- * plutôt que de la perdre silencieusement. Trois issues, aucune piégée.
- */
 export function SaveSimulationDialog({ onSave, onDiscard, onCancel }: SaveSimulationDialogProps) {
   const { tr } = useLang()
   return (

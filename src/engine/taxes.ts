@@ -1,12 +1,6 @@
 import type { EnvelopeType, TaxBreakdown, EnvelopeConfig, TaxBreakdownOptions } from "../types"
 import { getTaxRules, pfuRate, fmtTaxPercent } from "./taxRules"
 
-// Libellés des enveloppes DÉRIVÉS des règles de l'année courante : les taux
-// affichés ne peuvent pas diverger de taxRules.ts (aucun chiffre en dur).
-// NOTE (revue v6) : évalués au chargement du module → figés sur l'année
-// courante. Tant qu'il n'y a pas de sélecteur d'année fiscale dans l'UI c'est
-// exact ; quand le sélecteur arrivera (P1), ces descs devront être dérivés par
-// composant pour suivre l'année choisie.
 const currentRules = getTaxRules()
 
 export const ENVELOPE_CONFIGS: EnvelopeConfig[] = [
@@ -67,19 +61,12 @@ export function computeTaxBreakdown(
   const grossGains = Math.max(0, grossGainsInput)
   const tmi = opts.tmi ?? 0.3
   const ctoTaxMode = opts.ctoTaxMode ?? "pfu"
-  // Règles de l'année fiscale demandée (défaut : année courante, jamais un
-  // taux périmé) — toute la fiscalité découle de taxRules.ts (v6).
   const rules = getTaxRules(opts.taxYear)
   const pfu = pfuRate(rules)
-  // Langue des libellés explicatifs (v6.12) — défaut français.
   const isEn = opts.lang === "en"
-  // Taux « TMI 30 % » (fr) / « 30% » (en) — espace avant % propre au français.
   const tmiPct = (v: number) => `${(v * 100).toFixed(0)}${isEn ? "%" : " %"}`
-  // Montant compact « 150 k€ » (fr) / « €150k » (en).
   const kAmount = (v: number) => (isEn ? `€${(v / 1000).toFixed(0)}k` : `${(v / 1000).toFixed(0)} k€`)
   const notes: string[] = []
-  // Boucle chaude (décaissement) : les notes ne sont jamais lues → on ne les
-  // construit pas (perf : 10 k runs × 60 ans × 12 mois = 7,2 M d'appels).
   const note = (s: string) => {
     if (!opts.noNotes) notes.push(s)
   }
@@ -183,9 +170,6 @@ export function computeTaxBreakdown(
       const allowance = couple ? rules.avAllowanceCouple : rules.avAllowanceSingle
       const cap = couple ? rules.avPremiumCapCouple : rules.avPremiumCapSingle
       taxableGains = Math.max(0, grossGains - allowance)
-      // Les gains sont répartis au prorata des primes : jusqu'au plafond de
-      // primes (150 k€ célibataire / 300 k€ couple), le taux réduit de 7,5 %
-      // s'applique ; au-delà, les gains sont taxés au taux plein (taxRules).
       const withinFraction = contributionBase > 0 ? Math.min(1, cap / contributionBase) : 1
       incomeTax =
         taxableGains * withinFraction * rules.avReducedIRRate +
@@ -218,11 +202,6 @@ export function computeTaxBreakdown(
   }
 
   if (envelope === "per") {
-    // Le moteur passe la base de versements personnels dans contributionBase.
-    // Les versements PER déduits à l'entrée sont taxés séparément à la TMI,
-    // sans abattement de 10 % et sans cotisations sociales. Les gains sont
-    // soumis au PFU dans cette projection (part IR + prélèvements sociaux,
-    // taux de l'année fiscale dans taxRules).
     taxableContributions = Math.max(0, contributionBase)
     contributionsTax = taxableContributions * tmi
     socialCharges = grossGains * rules.perSocialRate
@@ -262,8 +241,6 @@ export function computeTaxBreakdown(
 
 export function calcXIRR(cashFlows: number[], months: number[]): number {
   if (cashFlows.length < 2) return 0
-  // Convention standard : actualise les flux vers la DATE DU PREMIER flux
-  // (t0). La valeur finale positive compense les sorties → taux positif.
   const t0 = months[0]
   let rate = 0.05
   for (let iter = 0; iter < 100; iter++) {
@@ -276,11 +253,8 @@ export function calcXIRR(cashFlows: number[], months: number[]): number {
       fPrime -= (t * cashFlows[i]) / (disc * (1 + rate))
     }
     if (Math.abs(f) < 1e-8) break
-    if (Math.abs(fPrime) < 1e-12) break // dérivée nulle : pas de racine unique exploitable
+    if (Math.abs(fPrime) < 1e-12) break
     const newRate = rate - f / fPrime
-    // Gardes symétriques : un taux < -99,9 % ou > 10 000 %/an indique un cas dégénéré.
-    // La borne haute reste large pour laisser converger des rendements légitimes
-    // élevés (crypto, fenêtres courtes) tout en bornant la divergence de Newton.
     if (!Number.isFinite(newRate) || newRate <= -0.999 || newRate >= 100) break
     rate = newRate
   }

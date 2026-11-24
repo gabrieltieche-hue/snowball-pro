@@ -1,19 +1,3 @@
-/**
- * NON-RÉGRESSION v6.4 — valeurs dorées du moteur (graine 42, runs réduits).
- *
- * Ces valeurs FIGENT le comportement mathématique du moteur. Toute
- * modification qui toucherait les maths (simulation, Monte Carlo,
- * décaissement, XIRR, KPIs) casserait ces ancrages — par construction, une
- * correction qui ne change PAS ces valeurs ne touche pas les mathématiques.
- *
- * IMPORTANT (v6.4, paquets 1 & 2) : les ancrages utilisent DÉSORMAIS les
- * DÉFAUTS réalistes — frais ETF 0,25 %/an, scénario CENTRAL (rendement
- * géométrique composé ≈ 8,22 %/an au lieu de la moyenne arithmétique) et
- * `taxYear: 2025` explicitement (rétrocompatibilité des règles 2025, les
- * taux 2026 sont couverts par taxRules.test.ts).
- *
- * Régénéré le 2026-08-11 à partir du moteur v6.4 (paquets 1 & 2).
- */
 import { describe, it, expect } from "vitest"
 import {
   runSimulation,
@@ -30,8 +14,6 @@ import {
   MSCI_WORLD_AVG_RETURN,
 } from "../engine"
 
-// Simulation déterministe (courbe lissée CENTRALE 8,22 %, CTO, frais 0,25 %,
-// 10 k€ + 500 €/mois, 25 ans) — règles fiscales 2025 épinglées.
 const GOLDEN_INPUTS = { ...DEFAULT_INPUTS, taxYear: 2025 }
 const GOLDEN_NOMINAL = [
   10000, 17010.59, 24578.48, 32748.02, 41566.97, 51087.01, 61363.89, 72457.74, 84433.5, 97361.33, 111316.87, 126381.84,
@@ -72,7 +54,6 @@ describe("NON-RÉGRESSION — simulation déterministe (maths figées)", () => {
     expect(last.interestsNom).toBeCloseTo(358764.77, 1)
     expect(last.tax).toBeCloseTo(107629.43, 1)
     expect(last.taxNet).toBeCloseTo(411135.34, 1)
-    // Paquet 1 : des frais réalistes sont appliqués par défaut (0,25 %/an).
     expect(last.feesLost).toBeCloseTo(11751.48, 1)
   })
 
@@ -123,7 +104,6 @@ describe("NON-RÉGRESSION — Monte Carlo (graine fixe, 200 runs)", () => {
     expect(mc.p10r[last]).toBeCloseTo(93391.53, 1)
     expect(mc.p50r[last]).toBeCloseTo(234947.52, 1)
     expect(mc.p90r[last]).toBeCloseTo(768796.94, 1)
-    // Le succès en pouvoir d'achat est TOUJOURS ≤ le succès nominal.
     expect(mc.successRateReal).toBe(22.5)
     expect(mc.successRateReal).toBeLessThanOrEqual(mc.successRate)
   })
@@ -139,7 +119,6 @@ describe("NON-RÉGRESSION — décaissement (graine fixe, 200 runs, 100 k€)", 
     expect(dec.p90[last]).toBeCloseTo(0, 1)
     expect(dec.ruinProbability).toBeCloseTo(99.5, 1)
     expect(dec.survivalProbability).toBeCloseTo(0.5, 1)
-    // Paquet 2 : les frais de gestion (0,25 %/an) rognent la moyenne terminale.
     expect(dec.mean).toBeCloseTo(14096.11, 1)
     expect(dec.ruinYearMedian).toBe(6)
   })
@@ -149,7 +128,6 @@ describe("NON-RÉGRESSION — décaissement (graine fixe, 200 runs, 100 k€)", 
   })
 
   it("paquet 2 — fiscalité et frais du décaissement = ancrage (CTO)", () => {
-    // La rente nette est inférieure à la brute (impôt sur les gains des retraits)
     expect(dec.netInitialWithdrawal).toBeCloseTo(1968.65, 1)
     expect(dec.netInitialWithdrawal).toBeLessThan(dec.initialWithdrawal)
     expect(dec.totalTaxPaid).toBeCloseTo(11578.65, 1)
@@ -162,9 +140,6 @@ describe("NON-RÉGRESSION — formules mathématiques (indépendantes du moteur)
   it("runSimulation = formule fermée des intérêts composés (0 frais, 0 inflation, optimiste)", () => {
     const rows = runSimulation({
       ...DEFAULT_INPUTS,
-      // Scénario optimiste : la formule fermée compare la capitalisation à la
-      // moyenne arithmétique (MSCI_WORLD_AVG_RETURN) — le défaut de l'app est
-      // désormais Central/géométrique (paquet 1).
       returnScenario: "optimiste",
       capitalInitial: 10_000,
       monthlyPayment: 500,

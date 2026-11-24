@@ -1,15 +1,3 @@
-/**
- * PREUVES P0-1 (v6) — équivalence ancien moteur ↔ nouveau moteur à 2025,
- * et rétrocompatibilité des états v5 (localStorage, liens partagés, snapshots,
- * migration v4).
- *
- * L'ancien computeTaxBreakdown (v5.7.2) est réimplémenté À L'IDENTIQUE depuis
- * le commit 932a2627 (`git show 932a2627:src/engine/taxes.ts`), avec les
- * constantes de l'époque (17,2 % / 30 % / AV 7,5-12,8 %). C'est la référence
- * « moteur pré-migration ». Le nouveau moteur, interrogé avec taxYear: 2025,
- * doit produire les MÊMES résultats au centime près — la migration n'a donc
- * rien changé hors des règles 2026 (couvertes par taxRules.test.ts).
- */
 import { describe, it, expect } from "vitest"
 import {
   parseStoredInputs,
@@ -26,10 +14,6 @@ import {
 } from "../engine"
 import { encodeInputsForUrl, decodeInputsFromUrl } from "../utils/urlState"
 import type { CtoTaxMode, EnvelopeType, SimulationInputs, TaxBreakdown, TaxBreakdownOptions } from "../types"
-
-// ────────────────────────────────────────────────────────────────────────────
-// Référence « ancien moteur » (v5.7.2) — réimplémentation fidèle
-// ────────────────────────────────────────────────────────────────────────────
 
 const LEGACY = {
   social: 0.172,
@@ -140,10 +124,6 @@ function legacyTaxBreakdown(
   }
 }
 
-// ────────────────────────────────────────────────────────────────────────────
-// Point 4 — équivalence ancien moteur ↔ nouveau moteur (taxYear 2025)
-// ────────────────────────────────────────────────────────────────────────────
-
 const SCENARIOS: {
   envelope: EnvelopeType
   yearsHeld: number
@@ -152,7 +132,6 @@ const SCENARIOS: {
   gains: number
   opts: TaxBreakdownOptions
 }[] = [
-  // CTO — PFU et barème, différentes TMI, couple, gains variés
   { envelope: "cto", yearsHeld: 1, couple: false, base: 0, gains: 10_000, opts: {} },
   { envelope: "cto", yearsHeld: 1, couple: false, base: 0, gains: 0, opts: {} },
   { envelope: "cto", yearsHeld: 1, couple: false, base: 0, gains: 12345.67, opts: { tmi: 0.41 } },
@@ -165,20 +144,16 @@ const SCENARIOS: {
     opts: { ctoTaxMode: "bareme", tmi: 0.3 },
   },
   { envelope: "cto", yearsHeld: 8, couple: true, base: 0, gains: 87_654.32, opts: { ctoTaxMode: "bareme", tmi: 0.11 } },
-  // PEA — avant/après 5 ans, couple
   { envelope: "pea", yearsHeld: 2, couple: false, base: 10_000, gains: 25_000, opts: {} },
   { envelope: "pea", yearsHeld: 6, couple: false, base: 150_000, gains: 60_000, opts: {} },
   { envelope: "pea", yearsHeld: 15, couple: true, base: 300_000, gains: 120_000, opts: {} },
-  // AV — avant/après 8 ans, au-dessus/sous plafond, couple
   { envelope: "av", yearsHeld: 5, couple: false, base: 0, gains: 30_000, opts: {} },
   { envelope: "av", yearsHeld: 10, couple: false, base: 100_000, gains: 40_000, opts: {} },
   { envelope: "av", yearsHeld: 12, couple: false, base: 200_000, gains: 100_000, opts: {} },
   { envelope: "av", yearsHeld: 10, couple: true, base: 400_000, gains: 150_000, opts: {} },
-  // PER — TMI 11/30/41, versements déductibles
   { envelope: "per", yearsHeld: 10, couple: false, base: 50_000, gains: 10_000, opts: { tmi: 0.11 } },
   { envelope: "per", yearsHeld: 10, couple: false, base: 50_000, gains: 10_000, opts: { tmi: 0.3 } },
   { envelope: "per", yearsHeld: 10, couple: true, base: 120_000, gains: 30_000, opts: { tmi: 0.41 } },
-  // Sans fiscalité
   { envelope: "none", yearsHeld: 10, couple: false, base: 0, gains: 50_000, opts: {} },
 ]
 
@@ -201,7 +176,6 @@ describe("P0-1 — équivalence ancien moteur (v5.7.2) ↔ nouveau à taxYear 20
       const legacy = legacyTaxBreakdown(gains, envelope, yearsHeld, couple, base, opts)
       const current = computeTaxBreakdown(gains, envelope, yearsHeld, couple, base, { ...opts, taxYear: 2025 })
       for (const field of TAX_FIELDS) {
-        // Le nouveau moteur arrondit au centime, l'ancien non — marge = 1 centime
         expect(current[field]).toBeCloseTo(legacy[field], 2)
       }
       expect(current.effectiveRate).toBeCloseTo(legacy.effectiveRate, 10)
@@ -224,28 +198,19 @@ describe("P0-1 — équivalence ancien moteur (v5.7.2) ↔ nouveau à taxYear 20
       }
       const rows = runSimulation(inputs)
       const last = rows[rows.length - 1]
-      // Recalcul « à l'ancienne » des mêmes arguments que la simulation
       const yearsHeld = envelope === "pea" ? inputs.peaYearsHeld : envelope === "av" ? inputs.avYearsHeld + 15 : 15
       const legacyTax = legacyTaxBreakdown(last.interestsNom, envelope, yearsHeld, inputs.taxCouple, last.investedNom, {
         tmi: inputs.tmi,
         ctoTaxMode: inputs.ctoTaxMode,
       })
       expect(last.taxNet).toBeCloseTo(roundCent(Math.max(0, last.nominal - legacyTax.totalTax)), 1)
-      // Nominal inchangé (pré-taxe) : les maths hors fiscalité n'ont pas bougé
       expect(last.tax).toBeCloseTo(legacyTax.totalTax, 1)
     }
   })
 })
 
-// ────────────────────────────────────────────────────────────────────────────
-// Point 3 — rétrocompatibilité des états v5 (sans taxYear)
-// ────────────────────────────────────────────────────────────────────────────
-
-/** État v5 réel : les inputs tels que stockés par la v5 (aucun champ taxYear). */
 function v5State(): SimulationInputs {
   const s: SimulationInputs = { ...DEFAULT_INPUTS }
-  // taxYear est optionnel dans le type (rétrocompatibilité) : on le retire
-  // pour reproduire EXACTEMENT un état v5 stocké ou partagé.
   delete s.taxYear
   return s
 }
@@ -263,13 +228,10 @@ describe("P0-1 — rétrocompatibilité v5 (localStorage, liens partagés, snaps
     expect(encoded.startsWith("s=")).toBe(true)
     const decoded = decodeInputsFromUrl(encoded)
     expect(decoded).not.toBeNull()
-    // L'état v5 n'avait pas de taxYear : le décodage le résout à l'année
-    // courante (2026) — jamais un taux périmé, jamais un crash.
     expect((decoded as SimulationInputs).taxYear).toBe(CURRENT_TAX_YEAR)
     const rows = runSimulation(decoded as SimulationInputs)
     const last = rows[rows.length - 1]
     expect(last.taxNet).toBeGreaterThan(0)
-    // Par défaut (2026) : CTO au PFU = prélèvements sociaux + part IR de l'année
     expect(last.tax).toBeCloseTo(last.interestsNom * pfuRate(getTaxRules()), 0)
   })
 
@@ -285,8 +247,6 @@ describe("P0-1 — rétrocompatibilité v5 (localStorage, liens partagés, snaps
     const state = v5State() as SimulationInputs
     const rows = runSimulation(state)
     const snap = createSnapshot(state, rows)
-    // L'application d'un snapshot (applyPatch) ne re-sanitise pas les inputs :
-    // la simulation suivante doit quand même fonctionner (sanitize interne).
     const patched = applyScenarioPatch({ A: DEFAULT_INPUTS, B: null }, snap.inputs, false)
     const reRows = runSimulation(patched.state.A)
     expect(reRows[reRows.length - 1].nominal).toBeCloseTo(rows[rows.length - 1].nominal, 0)

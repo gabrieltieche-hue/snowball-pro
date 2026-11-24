@@ -8,28 +8,12 @@ interface HeroResultProps {
   inputs: SimulationInputs
 }
 
-/**
- * Héro v6 — « le nombre magique » (avis utilisateurs 1 & 2) : la première chose
- * que l'utilisateur doit voir est le RÉSULTAT, pas les réglages.
- *
- * - Grand chiffre sur l'échelle du toggle (pouvoir d'achat par défaut) ;
- * - l'autre échelle reste visible juste en dessous (jamais cachée, même
- *   philosophie que DualAmount) ;
- * - la décomposition « dont X épargnés + Y de croissance » — LA raison d'être
- *   de l'app (l'insight qui était noyé tout en bas avant v6) ;
- * - le ratio « votre épargne multipliée par N ».
- *
- * Composant 100 % présentation : tout vient de `rows` (déjà calculé par le
- * moteur), aucune logique de calcul ici.
- */
 export function HeroResult({ rows, inputs }: HeroResultProps) {
   const { tr, fmtCurrency, fmtDecimal } = useLang()
   const lastRow = rows[rows.length - 1]
   if (!lastRow) return null
 
   const { showReal } = inputs
-  // Même échelle que le toggle : les deux valeurs restent calculées par le
-  // moteur, on ne choisit que laquelle est mise en avant.
   const total = showReal ? lastRow.real : lastRow.nominal
   const invested = showReal ? lastRow.investedReal : lastRow.investedNom
   const growth = Math.max(0, total - invested)
@@ -61,8 +45,6 @@ export function HeroResult({ rows, inputs }: HeroResultProps) {
       <div
         aria-hidden
         className="absolute inset-0 pointer-events-none"
-        /* Halo adaptatif aux deux thèmes (revue adverse) : color-mix sur le
-           token --color-primary au lieu du doré codé en dur. */
         style={{
           background:
             "radial-gradient(120% 120% at 50% -20%, color-mix(in srgb, var(--color-primary) 10%, transparent), transparent 60%)",
@@ -127,9 +109,6 @@ export function HeroResult({ rows, inputs }: HeroResultProps) {
                 {tr("Épargné :")} <span className="mono font-semibold text-text">{fmtCurrency(invested)}</span>
               </span>
               {growth > 0 && (
-                /* Vocabulaire unifié (v6.9.0) : « Gains de la bourse » comme le
-                   panneau « Votre capital en détail » et le rapport PDF — avant,
-                   trois noms pour le même chiffre dans le même viewport. */
                 <span className="text-[10px] text-primary flex items-center gap-1.5">
                   <span className="w-2 h-2 rounded-full bg-primary shrink-0" aria-hidden />
                   {tr("Gains de la bourse :")} <span className="mono font-semibold">+{fmtCurrency(growth)}</span>

@@ -2,7 +2,6 @@ import { SNAPSHOT_STORAGE_KEY, V41_STATE_KEY } from "../engine"
 import { scopeKey } from "../auth/storage"
 import type { SavedSnapshot } from "../types"
 
-/** Snapshots du scope courant (invité = clé historique, compte = clé scopée). */
 export function loadSnapshotsFromStorage(scope: string | null): SavedSnapshot[] {
   try {
     const stored = localStorage.getItem(scopeKey(scope, SNAPSHOT_STORAGE_KEY))
@@ -10,7 +9,6 @@ export function loadSnapshotsFromStorage(scope: string | null): SavedSnapshot[] 
       const parsed = JSON.parse(stored) as SavedSnapshot[]
       return Array.isArray(parsed) ? parsed : []
     }
-    // Migration v4.1 : uniquement pour l'invité (un compte démarre vierge).
     if (scope === null) {
       const v41 = localStorage.getItem(V41_STATE_KEY)
       if (v41) {

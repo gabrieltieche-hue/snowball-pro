@@ -7,7 +7,6 @@ interface AuthScreenProps {
   mode: "login" | "register"
 }
 
-/** Écran d'authentification — connexion ou inscription selon la route. */
 export function AuthScreen({ mode }: AuthScreenProps) {
   const { tr } = useLang()
   return mode === "login" ? (

@@ -17,8 +17,6 @@ interface EquityChartProps {
   darkMode: boolean
 }
 
-/** Props minimales reçues par le content d'un LabelList Recharts (v3).
- *  x/y peuvent être des chaînes (positions en %) côté Recharts. */
 interface EndLabelProps {
   x?: string | number
   y?: string | number
@@ -26,13 +24,6 @@ interface EndLabelProps {
   value?: unknown
 }
 
-/**
- * Série du graphique d'équité. Fonction pure (testable) : TOUTES les courbes
- * partagent la même échelle — quand showReal est actif, les impôts sont
- * déflatés comme l'épargne et les gains. Avant l'audit v5.2.0, le tooltip
- * affichait 303 k€ d'impôts (euros courants) à côté d'une carte « Impôts » à
- * 176 k€ (euros d'aujourd'hui) : échelles mélangées sur un même graphe.
- */
 export function buildEquitySeries(rows: YearRow[], showReal: boolean, envelope: EnvelopeType, lang: Lang = "fr") {
   const yearLabel = lang === "en" ? "Year" : "Année"
   return rows.map(r => {
@@ -62,13 +53,6 @@ export function EquityChart({ rows, inputs, darkMode }: EquityChartProps) {
   const investedColor = theme.invested
   const taxColor = theme.tax
 
-  // v6.10 — labels de fin de courbe : la valeur finale lisible sans hover,
-  // avec un point or sur « Gains ». Couleurs texte alignées WCAG AA 4.5:1
-  // sur la carte : l'or de courbe ne passe pas en texte clair, on utilise
-  // la variante profonde gainsAlt (#7a5807, 5.9:1).
-  // v8 — rendu « excitant » : halo pulsant autour du point final (classe CSS
-  // .chart-end-pulse, respect de prefers-reduced-motion), pastille plus
-  // généreuse, glow sur la courbe maîtresse.
   const fmtEnd = (v: number) => (lang === "en" ? `€${fmtCompact(v)}` : `${fmtCompact(v)} €`)
   const endLabel =
     (seriesColor: string, textColor: string, dot: boolean) =>

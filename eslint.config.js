@@ -29,8 +29,6 @@ export default tseslint.config(
     },
   },
   {
-    // ios/ = projet natif généré par Capacitor (Swift + copie du build web,
-    // dont public/sw.js qui n'est pas du code source à lint) ; dist/ = build.
     ignores: [
       "dist/",
       "node_modules/",

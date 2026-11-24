@@ -9,7 +9,6 @@ import type { UiMode } from "../../utils/uiMode"
 
 interface MethodologyPanelProps {
   inputs: SimulationInputs
-  /** Mode Débutant / Avancé (audit) : la formule de Fisher est masquée en Débutant. */
   uiMode?: UiMode
 }
 
@@ -19,10 +18,6 @@ export function MethodologyPanel({ inputs, uiMode = "debutant" }: MethodologyPan
   const { tr, fmtDecimal, fmtTaxPercent } = useLang()
   const [open, setOpen] = useState(false)
   const envelope = ENVELOPE_CONFIGS.find(e => e.id === inputs.envelope)
-  // Courbe lissée (v5.6.0) : le Simulateur applique CHAQUE ANNÉE le taux du
-  // scénario choisi (prudent / central / optimiste — défaut : central =
-  // rendement composé ≈ 8,22 %/an), pas la moyenne arithmétique. Monte Carlo
-  // et la Rente rééchantillonnent toujours la série réelle.
   const historical = getHistoricalDataset(inputs.historicalIndex)
   const appliedRate =
     inputs.returnScenario === "prudent"

@@ -28,9 +28,6 @@ export function DrawdownChart({ rows, darkMode }: DrawdownChartProps) {
       return { year: `${yearLabel} ${r.year}`, drawdown: peak > 0 ? ((r.nominal - peak) / peak) * 100 : 0 }
     })
   }, [rows, lang])
-  // Courbe lissée (v5.6.0) : avec un rendement constant chaque année, le
-  // capital ne baisse jamais — la ligne plate à 0 % n'apporte rien, on
-  // affiche un message à la place du graphe vide.
   const maxDrawdown = data.reduce((m, p) => Math.max(m, Math.abs(p.drawdown)), 0)
 
   return (

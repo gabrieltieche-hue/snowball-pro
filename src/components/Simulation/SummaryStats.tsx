@@ -13,39 +13,14 @@ interface SummaryStatsProps {
 
 interface StatColumn {
   label: string
-  /** Montant en euros courants (ce qui sera sur le compte). */
   nominal: number
-  /** Équivalent en euros d'aujourd'hui (pouvoir d'achat). */
   real: number
   color: string
-  /** Légende descriptive sous le montant (ex. « avant impôts »). */
   sub?: string
   icon: LucideIcon
-  /** Décomposition propre à la colonne (ex. gains de la bourse dans
-   *  « Total épargné ») — les DEUX échelles, comme le reste du panneau. */
   gains?: { nominal: number; real: number }
 }
 
-/**
- * Panneau « Votre capital en détail » — la synthèse brut → net → impôts →
- * épargné (+ gains de la bourse).
- *
- * Avant v6.9.0 : 4 cartes flottantes, le SEUL bloc de l'onglet sans titre ni
- * conteneur — posé entre le héro et le graphique, il se lisait comme un corps
- * étranger (revue utilisateur : « ça ne s'intègre pas très bien au reste »).
- * Il reprend désormais l'anatomie de la page (glass + SectionHeader) et
- * expose les 4 mesures en colonnes séparées par des filets.
- *
- * Retour utilisateur : la légende d'échelle PARTAGÉE de l'en-tête
- * n'était « pas appliquée » — l'utilisateur ne rattachait pas les pastilles
- * aux chiffres. Elle est supprimée : chaque valeur porte désormais SON
- * libellé (« 1,31 M€ sur le compte en 2045 » / « 864 713 € en euros
- * d'aujourd'hui »), le panneau est resserré verticalement (moins de padding,
- * de marges et de filets) et les grands chiffres passent en text-lg/xl.
- *
- * Composant 100 % présentation : tout vient de `rows` (déjà calculé par le
- * moteur), aucune logique de calcul ici.
- */
 export function SummaryStats({ rows, inputs }: SummaryStatsProps) {
   const { tr } = useLang()
   const lastRow = rows[rows.length - 1]
@@ -54,29 +29,14 @@ export function SummaryStats({ rows, inputs }: SummaryStatsProps) {
   const { showReal, envelope } = inputs
   const endYear = lastRow.date.split(" ")[1]?.replace(".", "")
 
-  // MÊME facteur de déflation pour toutes les colonnes (helper partagé avec le
-  // panneau fiscal et les graphiques — une seule source de vérité). Avant
-  // l'audit v5.1.4, « Valeur brute » suivait showReal mais « Net fiscal »
-  // restait en euros courants → net affiché PLUS ÉLEVÉ que le brut
-  // (1 176 k€ vs 862 k€), absurde et incohérent avec le panneau fiscal.
   const factor = deflationFactor(lastRow)
   const netAfterTax = lastRow.taxNet
   const taxAmount = Math.max(0, lastRow.nominal - lastRow.taxNet)
-  // Gains de la bourse sur les DEUX échelles : la décomposition épargné +
-  // croissance est la raison d'être de l'app — les deux montants sont affichés
-  // (plus d'ambiguïté silencieuse au toggle, cf. DualAmount).
   const gainsNominal = Math.max(0, lastRow.nominal - lastRow.investedNom)
   const gainsReal = Math.max(0, lastRow.real - lastRow.investedReal)
 
-  // Chaque colonne expose le montant sur les DEUX échelles : l'échelle mise en
-  // avant (grand chiffre) suit le toggle « Euros d'aujourd'hui », l'autre
-  // reste toujours visible en dessous. Chaque valeur porte SON libellé
-  // d'échelle (primaryLabelInline) — plus de légende d'en-tête à décoder.
   const columns: StatColumn[] = [
     {
-      // Libellé adapté à l'échelle mise en avant (audit v5.1.4 : jamais de
-      // montant net d'inflation sous un libellé « brut »). Les DEUX échelles
-      // restent affichées par DualAmount quel que soit le toggle.
       label: showReal ? tr("Valeur réelle") : tr("Valeur brute"),
       nominal: lastRow.nominal,
       real: lastRow.real,
@@ -149,8 +109,6 @@ export function SummaryStats({ rows, inputs }: SummaryStatsProps) {
                 size="lg"
               />
               {col.sub && (
-                // Mobile (v6.23) : le libellé porte déjà l'essentiel — les
-                // précisions « avant/après impôts » restent sur ordinateur.
                 <div className="hidden sm:block text-[10px] text-text-dim mt-0.5 truncate" title={col.sub}>
                   {col.sub}
                 </div>

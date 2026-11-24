@@ -1,10 +1,3 @@
-/**
- * Visite guidée post-onboarding (v8) : 3 bulles ancrées sur les vrais écrans
- * (héro résultat, onglets, réglages) via les attributs `data-tour`. Jamais
- * bloquante : « Passer » à tout moment, Échap aussi. Si la cible manque ou est
- * de taille nulle (DOM différent, jsdom), la bulle se centre — la visite reste
- * utilisable partout.
- */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import { ArrowRight, Check } from "lucide-react"
 import { useLang } from "../../i18n"
@@ -58,8 +51,6 @@ export function SpotlightTour({ onClose }: SpotlightTourProps) {
   const cardRef = useRef<HTMLDivElement>(null)
   const trap = useFocusTrap(cardRef)
 
-  // Cible du pas courant : mesurée après scroll. Rect introuvable ou zéro
-  // (jsdom) → bulle centrée, sans découpe.
   useLayoutEffect(() => {
     const update = () => {
       const el = document.querySelector<HTMLElement>(`[data-tour="${step.target}"]`)
@@ -84,13 +75,10 @@ export function SpotlightTour({ onClose }: SpotlightTourProps) {
     return () => window.removeEventListener("keydown", onKeyDown)
   }, [onClose])
 
-  // Focus la bulle à chaque pas (lecture d'écran + Tab dans le panneau).
   useEffect(() => {
     cardRef.current?.focus({ preventScroll: true })
   }, [stepIdx])
 
-  // Position de la bulle : sous la cible si possible, au-dessus sinon, jamais
-  // hors écran. Largeur bornée pour les très petits écrans.
   let cardStyle: CSSProperties | undefined
   {
     const viewportW = typeof window !== "undefined" ? window.innerWidth : 0
@@ -99,17 +87,11 @@ export function SpotlightTour({ onClose }: SpotlightTourProps) {
     if (rect) {
       const cardH = cardRef.current?.getBoundingClientRect().height || CARD_ESTIMATED_HEIGHT
       const maxTop = Math.max(12, viewportH - cardH - 12)
-      // Cible verticale à gauche (barre latérale des réglages) : la placer
-      // sous/au-dessus la ferait sortir de l'écran (la barre est plus haute
-      // que le viewport) et la bulle finissait sur le logo. On l'ancre à
-      // droite de la cible, en haut de celle-ci.
       const isSideTarget = rect.left < viewportW * 0.2 && rect.width < viewportW * 0.4
       let top: number
       let left: number
       if (isSideTarget) {
         left = Math.min(rect.right + 12, Math.max(12, viewportW - cardW - 12))
-        // Sous la cible si la place le permet (groupe de réglages), sinon en
-        // haut — une barre latérale plus haute que l'écran n'a pas de dessous.
         const below = rect.bottom + 12
         top = below + cardH <= viewportH - 12 ? below : Math.min(Math.max(rect.top, 12), maxTop)
       } else {

@@ -1,12 +1,3 @@
-/**
- * Routeur minimal par hash — compatible avec les liens partagés v5/v6 :
- * `#s=…` (état partagé) route vers l'application, comme avant.
- *
- *   (aucun hash) | #/          → landing
- *   #/app                     → application (simulateur)
- *   #/login | #/register      → écrans d'authentification
- *   #s=…                      → application (lien partagé, historique)
- */
 import { useSyncExternalStore } from "react"
 
 export type View = "landing" | "app" | "login" | "register"
@@ -28,7 +19,6 @@ export function getCurrentView(): View {
   return parseHash(getHash())
 }
 
-/** Navigue vers une vue (écrit dans le hash ; déclenche les abonnés). */
 export function navigateTo(view: View): void {
   const target = view === "app" ? "#/app" : view === "login" ? "#/login" : view === "register" ? "#/register" : "#/"
   window.location.hash = target
@@ -39,7 +29,6 @@ function subscribeHash(listener: () => void): () => void {
   return () => window.removeEventListener("hashchange", listener)
 }
 
-/** Vue courante, réactive aux changements de hash (back/forward inclus). */
 export function useHashView(): View {
   return useSyncExternalStore(subscribeHash, getCurrentView)
 }

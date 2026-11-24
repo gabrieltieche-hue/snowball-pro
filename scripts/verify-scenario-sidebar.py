@@ -7,13 +7,11 @@ from playwright.sync_api import sync_playwright
 BASE = "http://localhost:5173"
 errors = []
 
-
 def check(label, cond, detail=""):
     status = "OK " if cond else "FAIL"
     print(f"[{status}] {label}" + (f" — {detail}" if detail else ""))
     if not cond:
         errors.append(label)
-
 
 with sync_playwright() as p:
     browser = p.chromium.launch(headless=True)
@@ -28,7 +26,6 @@ with sync_playwright() as p:
     hero = page.get_by_label("Résultat principal de la projection")
     check("héro présent en premier dans l'onglet Projection", hero.count() == 1)
 
-    # Le sélecteur n'est plus dans le main (l'onglet) : il est dans la sidebar.
     main = page.locator("main")
     check(
         "« Scénario de rendement » absent de l'onglet Projection (main)",
@@ -40,7 +37,6 @@ with sync_playwright() as p:
         sidebar.get_by_text("Scénario de rendement").count() >= 1,
     )
 
-    # Les 3 scénarios avec leurs taux dans la section « Votre épargne ».
     section = page.get_by_text("Votre épargne", exact=True).locator("xpath=ancestor::*[contains(@class,'mb-5')][1]")
     for label, rate in [("Prudent", "5,99 %"), ("Central", "8,22 %"), ("Optimiste", "10,07 %")]:
         btn = section.get_by_role("button", name=label)
@@ -48,7 +44,6 @@ with sync_playwright() as p:
 
     check("scénario Central sélectionné par défaut", "Central" in section.inner_text())
 
-    # Bandeau médiane visible au défaut (Central) puis disparition en Optimiste.
     note = "médiane historique"
     check("bandeau « médiane historique » visible (défaut Central)", note in sidebar.inner_text())
 
@@ -59,7 +54,6 @@ with sync_playwright() as p:
     check("cliquer Optimiste change la projection", hero_before != hero_after)
     check("bandeau « médiane historique » masqué en Optimiste", note not in sidebar.inner_text())
 
-    # Retour Central : bandeau restauré + résultat identique au départ.
     page.get_by_role("button", name="Central").first.click()
     page.wait_for_timeout(600)
     check("retour Central restaure le bandeau", note in sidebar.inner_text())
@@ -67,7 +61,6 @@ with sync_playwright() as p:
 
     page.screenshot(path="/tmp/scenario-sidebar-desktop.png", full_page=False)
 
-    # Mobile : pas de débordement horizontal.
     page.set_viewport_size({"width": 390, "height": 844})
     page.wait_for_timeout(500)
     overflow = page.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth")

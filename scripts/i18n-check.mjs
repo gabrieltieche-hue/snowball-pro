@@ -1,8 +1,3 @@
-/**
- * Vérifie que chaque clé utilisée par les composants (appels tr("…") et
- * libellés français passés en props) existe dans le dictionnaire anglais de
- * src/engine/i18n.ts. Usage : node scripts/i18n-check.mjs
- */
 import fs from "node:fs"
 import path from "node:path"
 
@@ -10,10 +5,6 @@ const ROOT = process.cwd()
 const dict = fs.readFileSync(path.join(ROOT, "src/engine/i18n.ts"), "utf8")
 const dictBlock = dict.slice(dict.indexOf("const EN"), dict.indexOf("export function interpolate"))
 
-// Les clés sont soit entre guillemets ("Durée"), soit des identifiants nus
-// (Année: — Prettier retire les guillemets quand la clé est un identifiant
-// valide). On construit l'ensemble des clés du dictionnaire pour tester
-// l'appartenance, au lieu d'une recherche de chaîne fragile.
 const keyRe = /^\s*(?:"((?:[^"\\]|\\.)*)"|([\p{L}\p{N}_$][\p{L}\p{N}_$]*))\s*:/gmu
 const dictKeys = new Set()
 {
@@ -33,18 +24,15 @@ function walk(dir) {
 
 const files = walk(path.join(ROOT, "src"))
 
-// Faux positifs volontaires : dataKeys de graphiques, libellé de langue qui
-// reste en français (« Français »), titre document (géré par applyLangToDocument),
-// erreur fatale #root, données moteur non affichées (sources taxRules).
 const ALLOWED = new Set([
-  "impôts", // EquityChart dataKey
-  "réel", // PatrimonialReport dataKey
-  "médian", // RenteRetraiteTab dataKey
-  "Français", // LANGS label
-  "PFU = 12,8 % IR + 17,2 % prélèvements sociaux = 30 %", // taxRules sources
-  "AV exclue : prélèvements sociaux maintenus à 17,2 %", // taxRules sources
-  "Snowball Pro — Simulateur patrimonial français gratuit", // document.title FR
-  "Élément #root introuvable", // erreur fatale
+  "impôts",
+  "réel",
+  "médian",
+  "Français",
+  "PFU = 12,8 % IR + 17,2 % prélèvements sociaux = 30 %",
+  "AV exclue : prélèvements sociaux maintenus à 17,2 %",
+  "Snowball Pro — Simulateur patrimonial français gratuit",
+  "Élément #root introuvable",
 ])
 
 const re1 = /tr\(\s*"((?:[^"\\]|\\.)*)"/g

@@ -12,8 +12,6 @@ interface FeeImpactProps {
 
 export function FeeImpact({ rows, inputs }: FeeImpactProps) {
   const { tr, fmtCurrency } = useLang()
-  // Hook appelé inconditionnellement (les règles de React l'exigent) : le
-  // retour anticipé sans rows vient après.
   const noFeeFinal = useMemo(
     () => reRunSim({ ...inputs, etfFees: 0, brokerageFees: 0, managementFees: 0 }).slice(-1)[0]?.nominal || 0,
     [inputs],
@@ -21,9 +19,6 @@ export function FeeImpact({ rows, inputs }: FeeImpactProps) {
   const lastRow = rows[rows.length - 1]
   if (!lastRow) return null
 
-  // MÊME échelle que les cartes du haut : quand l'affichage est en euros
-  // d'aujourd'hui, l'impact des frais est déflaté aussi (audit v5.2.2 — avant,
-  // les frais restaient nominaux à côté de cartes réelles).
   const factor = inputs.showReal ? deflationFactor(lastRow) : 1
   const feeImpact = (noFeeFinal - lastRow.nominal) * factor
 
@@ -58,9 +53,6 @@ export function FeeImpact({ rows, inputs }: FeeImpactProps) {
           {fmtCurrency(lastRow.nominal * factor)}).
         </div>
       ) : (
-        /* M17 — état positif : des frais nuls ne sont pas un problème, c'est
-            un bon point. On le dit clairement, et on invite à des frais
-            réalistes (les défauts de l'app sont 0,25 % ETF / 0,75 % AV). */
         <div className="text-[10px] text-text-dim">
           🎉 <strong className="text-text">{tr("Aucun frais : votre croissance n'est pas rognée.")}</strong>{" "}
           {tr(

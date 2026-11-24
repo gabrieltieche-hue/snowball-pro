@@ -1,11 +1,3 @@
-/**
- * AUDIT CONSOLIDÉ — tests de non-régression pour les corrections v6.5.
- *
- * Couvre : fiscalité du décaissement (seule la part de gains est taxée),
- * réconciliation comptable de la rente, rente en euros d'aujourd'hui,
- * cohérence âge/durée/retraite, cas limites du moteur, taux 2026 (PFU 31,4 %
- * CTO / 30 % AV) et format de stockage versionné.
- */
 import { describe, it, expect } from "vitest"
 import {
   DEFAULT_INPUTS,
@@ -25,10 +17,6 @@ import {
 import { CURRENT_TAX_YEAR } from "../engine/taxRules"
 
 describe("Audit — la rente CTO ne taxe QUE la part de plus-value (item 1)", () => {
-  // 100 k€ de capital dont 60 k€ de versements → 40 % de gains latents.
-  // Si TOUT le retrait était taxé au PFU (31,4 % en 2026), la rente nette
-  // vaudrait ≈ 0,686 × la rente brute. Avec la part de gains seule :
-  // net ≈ brut × (1 − 0,40 × 0,314) ≈ 0,874 × brut.
   const base = {
     ...DEFAULT_INPUTS,
     envelope: "cto" as const,
@@ -43,14 +31,12 @@ describe("Audit — la rente CTO ne taxe QUE la part de plus-value (item 1)", ()
   it("le taux effectif du 1er retrait ≈ gains/ capital × PFU, pas PFU × 100 % du retrait", () => {
     const dec = runDecumulation(base, 100_000, 200, 60_000)
     const ratio = dec.netInitialWithdrawal / dec.initialWithdrawal
-    // Attend ≈ 0,874 ; tolérance large autour (échantillonnage MC du 1er mois).
     expect(ratio).toBeGreaterThan(0.8)
     expect(ratio).toBeLessThan(0.94)
   })
 
   it("avec 100 % de gains latents (basis = 0), l'impôt s'applique à tout le retrait", () => {
     const dec = runDecumulation(base, 100_000, 200, 0)
-    // basis = 0 → gainRatio = 1 → net ≈ brut × (1 − 0,314) = 0,686
     const ratio = dec.netInitialWithdrawal / dec.initialWithdrawal
     expect(ratio).toBeLessThan(0.75)
     expect(ratio).toBeGreaterThan(0.6)
@@ -87,7 +73,6 @@ describe("Audit — réconciliation comptable de la rente (item 11)", () => {
       STRESS_TEST_SCENARIOS[1] ?? STRESS_TEST_SCENARIOS[0],
     )
     const growth = result.windowReturns.reduce((acc, { return: r }) => acc * (1 + r), 1)
-    // La composition mensuelle est exacte : (1 + taux mensuel)^12 = 1 + taux annuel.
     expect(result.finalCapital).toBeCloseTo(start * growth, 0)
     expect(result.totalWithdrawn).toBe(0)
   })
@@ -100,7 +85,6 @@ describe("Audit — réconciliation comptable de la rente (item 11)", () => {
       STRESS_TEST_SCENARIOS[1] ?? STRESS_TEST_SCENARIOS[0],
     )
     expect(result.totalWithdrawn).toBeCloseTo(1000 * 12 * result.windowReturns.length, 0)
-    // Et la rente nette (BRUT) = la rente brute : zéro impôt, zéro frais.
     const dec = runDecumulation(clean, start, 200, start)
     expect(dec.netInitialWithdrawal).toBe(dec.initialWithdrawal)
     expect(dec.totalTaxPaid).toBe(0)

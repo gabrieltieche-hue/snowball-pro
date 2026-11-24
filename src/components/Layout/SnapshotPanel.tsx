@@ -12,9 +12,6 @@ interface SnapshotPanelProps {
 
 export function SnapshotPanel({ snapshots, onSave, onLoad, onRemove }: SnapshotPanelProps) {
   const { tr, fmtCurrency } = useLang()
-  // M2 — suppression en deux temps : un premier clic arme la confirmation,
-  // le second exécute. Évite de détruire un scénario d'un simple tap (pas
-  // d'undo sur les snapshots).
   const [confirmingId, setConfirmingId] = useState<string | null>(null)
   const confirmTimerRef = useRef<number | null>(null)
 

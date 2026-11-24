@@ -12,7 +12,6 @@ interface CapitalAllocationProps {
   rows: YearRow[]
   inputs: SimulationInputs
   darkMode: boolean
-  /** Affichage en euros d'aujourd'hui : la légende déflate comme les cartes. */
   showReal?: boolean
 }
 
@@ -34,18 +33,10 @@ export function CapitalAllocation({ rows, inputs, darkMode, showReal = false }: 
   const { tr, fmtCurrency, fmtDecimal } = useLang()
   const lastRow = rows[rows.length - 1]
   const [active, setActive] = useState<number | null>(null)
-  // v6.10 — palette unique des graphiques : le camembert utilise les mêmes
-  // couleurs que les courbes (chartTheme) au lieu d'une palette locale.
   const theme = chartTheme(darkMode)
 
   const items = useMemo(() => {
     if (!lastRow) return []
-    // Le camembert totalise le capital. Les impôts sont une perte SUR les
-    // gains : gains nets = gains bruts − impôts (les frais sont déjà déduits
-    // du capital par la simulation). Total = épargné + gains nets + impôts =
-    // capital. MÊME échelle que les cartes : quand l'affichage est en euros
-    // d'aujourd'hui, la légende déflate aussi (avant l'audit v5.2.0, le pie
-    // affichait 303 k€ d'impôts nominaux à côté d'une carte à 176 k€).
     const factor = showReal ? deflationFactor(lastRow) : 1
     const tax = computeTaxBreakdown(
       lastRow.grossGains,
@@ -59,10 +50,6 @@ export function CapitalAllocation({ rows, inputs, darkMode, showReal = false }: 
       lastRow.investedNom,
       { tmi: inputs.tmi, ctoTaxMode: inputs.ctoTaxMode, taxYear: inputs.taxYear },
     )
-    // Camembert du capital NET après liquidation théorique : chaque source
-    // est diminuée de sa propre fiscalité. Cela reste additif même pour un PER,
-    // où l'impôt porte aussi sur les versements, et évite de faire apparaître
-    // des impôts comme une composante supplémentaire du capital.
     const total = Math.max(0, lastRow.taxNet) * factor
     const invested = Math.max(0, lastRow.investedNom - tax.contributionsTax) * factor
     const gains = Math.max(0, lastRow.grossGains - tax.socialCharges - tax.incomeTax) * factor
@@ -72,7 +59,6 @@ export function CapitalAllocation({ rows, inputs, darkMode, showReal = false }: 
       { label: tr("Gains après impôts"), value: gains, color: theme.gains },
       { label: tr("Autres écarts arrondis"), value: remainder, color: theme.tax },
     ]
-    // tr est stable par langue ; la langue change → on reconstruit les libellés.
   }, [lastRow, inputs, theme, showReal, tr])
 
   const total = useMemo(() => items.reduce((acc, i) => acc + i.value, 0), [items])

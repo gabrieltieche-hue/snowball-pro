@@ -21,8 +21,6 @@ import type { MonteCarloResult } from "../../types"
 interface MonteCarloChartProps {
   result: MonteCarloResult
   darkMode: boolean
-  /** Affiche les bandes en euros d'aujourd'hui (déflatées) au lieu des euros
-   * courants (paquet 1). */
   real?: boolean
 }
 
@@ -34,9 +32,6 @@ export function MonteCarloChart({ result, darkMode, real = false }: MonteCarloCh
   const data = useMemo(
     () =>
       result.years.map((y, i) => {
-        // En euros réels, on lit les bandes déflatées de chaque scénario
-        // (p10r/p50r/p90r) — la ligne d'objectif reste en euros d'aujourd'hui,
-        // l'objectif étant exprimé dans cette échelle par l'utilisateur.
         const p10 = real ? (result.p10r[i] ?? 0) : (result.p10[i] ?? 0)
         const p50 = real ? (result.p50r[i] ?? 0) : (result.p50[i] ?? 0)
         const p90 = real ? (result.p90r[i] ?? 0) : (result.p90[i] ?? 0)
@@ -48,7 +43,6 @@ export function MonteCarloChart({ result, darkMode, real = false }: MonteCarloCh
           bande: [p10, p90],
         }
       }),
-    // tr change d'identité quand la langue change → on reconstruit les libellés.
     [result, real, tr],
   )
 

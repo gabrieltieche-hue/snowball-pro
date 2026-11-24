@@ -1,13 +1,3 @@
-/**
- * Onboarding (v8 « Le chiffre d'abord ») — persistance et détection du « vrai
- * nouveau visiteur ».
- *
- * Le questionnaire s'ouvre en direct UNIQUEMENT pour qui n'a jamais vu l'app :
- *  - aucune clé globale `snowball_v5_tutorial_done` (déjà vu, quel que soit le
- *    compte — un compte créé après l'invité n'a pas besoin de refaire le guide) ;
- *  - pas de lien partagé `#s=` (état explicitement demandé, pas un nouveau venu) ;
- *  - aucun réglage ni snapshot dans le scope courant (visiteur connu).
- */
 import { SETTINGS_KEY, SNAPSHOT_STORAGE_KEY } from "../engine"
 import { scopeKey } from "../auth/storage"
 import { readSharedState } from "./urlState"

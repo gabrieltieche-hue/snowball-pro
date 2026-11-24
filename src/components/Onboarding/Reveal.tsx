@@ -1,10 +1,3 @@
-/**
- * Révélation (v8 « Le chiffre d'abord ») : après la dernière question, le
- * résultat se met en scène — compteur qui monte, courbe qui se dessine,
- * décomposition épargne / croissance — puis « Ouvrir ma simulation » applique
- * les réponses (création du snapshot côté App). « Modifier mes réponses »
- * ramène au questionnaire, réponses conservées.
- */
 import { useEffect, useMemo, useRef } from "react"
 import { motion } from "framer-motion"
 import { ArrowRight, PencilLine } from "lucide-react"
@@ -31,7 +24,6 @@ export function Reveal({ answers, name, firstRun, onOpen, onBack }: RevealProps)
   const showReal = inputs.showReal
   const total = showReal ? lastRow.real : lastRow.nominal
   const secondary = showReal ? lastRow.nominal : lastRow.real
-  // Compteur de cérémonie : part du dernier chiffre affiché, 1,6 s d'ease-out.
   const shown = useCountUp(total, 250, 1600)
   const endYear = lastRow.date.split(" ")[1]?.replace(".", "") ?? ""
   const accountLabel = tr("sur le compte en {year}", { year: endYear })
@@ -42,7 +34,6 @@ export function Reveal({ answers, name, firstRun, onOpen, onBack }: RevealProps)
   const cardRef = useRef<HTMLDivElement>(null)
   const trap = useFocusTrap(cardRef)
 
-  // Focus le titre (lecture d'écran) à l'ouverture de la révélation.
   useEffect(() => {
     cardRef.current?.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true })
   }, [])

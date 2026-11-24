@@ -6,22 +6,11 @@ interface CollapsibleSectionProps {
   title: React.ReactNode
   icon?: React.ReactNode
   defaultOpen?: boolean
-  /**
-   * Mode contrôlé (rail replié) : quand fourni, l'état ouvert est piloté par
-   * le parent — utile pour ouvrir une section « à distance » depuis le rail
-   * d'icônes, puis rendre la main au clic de l'utilisateur.
-   */
   open?: boolean
   onOpenChange?: (open: boolean) => void
   children: React.ReactNode
 }
 
-/**
- * Section pliable interne — permet de réduire la longueur de la sidebar
- * (surtout sur mobile) sans masquer toute la sidebar. Chaque section garde
- * son état local et s'ouvre par défaut ; le parent peut prendre le contrôle
- * (open/onOpenChange) pour piloter l'ouverture depuis un autre endroit.
- */
 export function CollapsibleSection({
   title,
   icon,

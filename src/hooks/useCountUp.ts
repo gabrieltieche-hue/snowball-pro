@@ -1,14 +1,3 @@
-/**
- * Compteurs animés partagés (extrait de la landing en v8 — réutilisé par
- * l'onboarding « Le chiffre d'abord »).
- *
- * `usePrefersReducedMotion` écoute la préférence système en direct (pattern
- * maison — framer-motion est mocké en test, on n'utilise pas ses hooks).
- * `useCountUp` anime en ease-out cubique DEPUIS la dernière valeur affichée
- * (pas de retour à zéro lors d'une mise à jour : le chiffre « glisse » vers sa
- * nouvelle cible) — et saute directement à la cible si l'animation ne peut pas
- * tourner (motion réduite, jsdom, rAF absent).
- */
 import { useEffect, useRef, useState } from "react"
 
 export function usePrefersReducedMotion(): boolean {

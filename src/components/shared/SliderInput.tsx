@@ -13,16 +13,12 @@ interface SliderInputProps {
   suffix?: string
   prefix?: string
   color?: string
-  /** Texte d'aide affiché via une infobulle « ? » à côté du libellé. */
   help?: string
   error?: string
   warning?: string
-  /** Bornes réelles du calcul appliquées à la saisie directe (clamp + message). */
   hardMin?: number
   hardMax?: number
-  /** Autorise les valeurs négatives dans la saisie directe. */
   allowNegative?: boolean
-  /** Masque la rangée min/max (démo héro landing : allège la carte). */
   hideBounds?: boolean
   onChange: (v: number) => void
 }
@@ -47,8 +43,6 @@ export function SliderInput({
   hideBounds,
 }: SliderInputProps) {
   const { tr } = useLang()
-  // Rail « rempli » : la partie déjà parcourue est teintée (or, ou la couleur
-  // de l'option quand elle en a une) — le curseur donne un retour immédiat.
   const span = max - min || 1
   const pct = Math.min(100, Math.max(0, ((value - min) / span) * 100))
   const fillColor = color ?? "var(--color-primary)"
