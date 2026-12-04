@@ -1082,9 +1082,9 @@ const EN: Record<string, string> = {
     "Pick a starting year: it's the real MSCI World, replayed year by year, dividends reinvested. Nobody shows you this — because it takes guts.",
   "Année de départ du replay": "Replay start year",
   "au pire, votre épargne": "at worst, your savings",
-  "100 € → {value} € en {year}": "€100 → {value} € in {year}",
+  "100 € → {value} € en {year}": "€100 → €{value} in {year}",
   "revenu à 100 € en {year}": "back to €100 in {year}",
-  "et {value} € fin {year}": "and {value} € at the end of {year}",
+  "et {value} € fin {year}": "and €{value} at the end of {year}",
   "Courbe : la valeur de 100 € investis en {year}": "Chart: the value of €100 invested in {year}",
   "Replay indisponible pour cette année.": "Replay unavailable for this year.",
   "100 € investis en début d'année · MSCI World Net Return EUR, dividendes nets réinvestis · avant frais, fiscalité et versements supplémentaires.":
@@ -1119,8 +1119,8 @@ const EN: Record<string, string> = {
     "4% rule — the annuity is indexed to the inflation of each replayed year",
   "Sans les garde-fous dynamiques, elle s'épuisait en {year} : couper 10 % après une année négative, c'est ce qui la sauve.":
     "Without the dynamic guardrails, it would have run out in {year}: cutting 10% after a negative year is what saves it.",
-  "Sans les garde-fous, il restait {value} € en {endYear} — les coupes de 10 % après une année négative changent la fin de l'histoire.":
-    "Without the guardrails, {value} € was left in {endYear} — 10% cuts after a negative year change how the story ends.",
+  "Sans les garde-fous, il restait {value} en {endYear} — les coupes de 10 % après une année négative changent la fin de l'histoire.":
+    "Without the guardrails, {value} was left in {endYear} — 10% cuts after a negative year change how the story ends.",
   "Moteur réel — {years} ans de retraite prévus, fenêtre bornée par la fin de l'historique · CTO, frais et fiscalité inclus · inflation française réelle des années rejouées.":
     "Real engine — {years} years of retirement planned, window bounded by the end of history · CTO, fees and tax included · real French inflation of the replayed years.",
   "Courbe : le capital restant année après année, retraite commencée en {year}":
@@ -1519,6 +1519,32 @@ const EN: Record<string, string> = {
   "Tout se règle ici": "Everything is set here",
   "Épargne, frais, fiscalité : ouvrez les réglages avancés quand vous voulez. Vos données restent sur votre appareil.":
     "Savings, fees, taxes: open advanced settings whenever you want. Your data stays on your device.",
+  Krachs: "Crashes",
+  Enveloppes: "Wrappers",
+  "Pour qui": "Who it's for",
+  "Robustesse Monte Carlo": "Monte Carlo robustness",
+  "Rente & retraite": "Annuity & retirement",
+  "Partage & comparaison": "Sharing & comparison",
+  "Votre enveloppe": "Your tax wrapper",
+  "Pourquoi 10,07 % → 5,99 % ?": "Why 10.07% → 5.99%?",
+  "Le même indice (MSCI World), trois façons de le compter. À chaque étape on retire une seule chose — la volatilité, puis l'inflation. Aucun chiffre inventé : ce sont les trois scénarios de l'app.":
+    "The same index (MSCI World), three ways to count it. Each step removes just one thing — volatility first, then inflation. Nothing made up: these are the app's three scenarios.",
+  Exemples: "Examples",
+  "Trois profils, trois horizons": "Three profiles, three horizons",
+  "Je veux 500 k€ → combien par mois ?": "I want €500k → how much per month?",
+  "Un compte est-il obligatoire ?": "Is an account required?",
+  "Pourquoi 10,07 % et pas 6,12 % ?": "Why 10.07% and not 6.12%?",
+  "Qu'est-ce que Monte Carlo ?": "What is Monte Carlo?",
+  "Comment est construit l'historique de 100 ans ?": "How is the 100-year history built?",
+  "L'application est-elle vraiment gratuite ?": "Is the app really free?",
+  "Impôt unique de {rate} sur les gains, ou barème progressif à votre TMI — à vous de choisir le plus avantageux.":
+    "Flat {rate} tax on gains, or progressive income tax scale — choose whichever is lower for you.",
+  "{rate} de cotisations sociales après 5 ans de détention, plafond 150 000 € (300 000 € en couple). Le curseur de détention change vraiment les chiffres.":
+    "{rate} social contributions after 5 years of holding, €150,000 cap (€300,000 for couples). The holding-duration slider truly changes the numbers.",
+  "Valeur réelle finale": "Final real value",
+  "Décaissement annulé": "Withdrawal simulation cancelled",
+  "Calcul annulé": "Calculation cancelled",
+  "Monte-Carlo annulé": "Monte Carlo cancelled",
 }
 
 export function interpolate(template: string, params?: Record<string, string | number>): string {

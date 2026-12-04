@@ -645,7 +645,7 @@ export function LandingPage() {
           { year: retirementNoGuards.ruinYear },
         )
       : tr(
-          "Sans les garde-fous, il restait {value} € en {endYear} — les coupes de 10 % après une année négative changent la fin de l'histoire.",
+          "Sans les garde-fous, il restait {value} en {endYear} — les coupes de 10 % après une année négative changent la fin de l'histoire.",
           { value: fmtCurrency(retirementNoGuards.finalCapital), endYear: retirementEndYear },
         )
 
@@ -1520,27 +1520,31 @@ export function LandingPage() {
             {
               badge: "Compte-titres",
               title: "CTO",
-              text: `Impôt unique de ${tax.pfu} sur les gains, ou barème progressif à votre TMI — à vous de choisir le plus avantageux.`,
+              text: "Impôt unique de {rate} sur les gains, ou barème progressif à votre TMI — à vous de choisir le plus avantageux.",
+              params: { rate: tax.pfu },
             },
             {
               badge: "PEA",
               title: "Plan d'épargne en actions",
-              text: `${tax.pea} de cotisations sociales après 5 ans de détention, plafond 150 000 € (300 000 € en couple). Le curseur de détention change vraiment les chiffres.`,
+              text: "{rate} de cotisations sociales après 5 ans de détention, plafond 150 000 € (300 000 € en couple). Le curseur de détention change vraiment les chiffres.",
+              params: { rate: tax.pea },
             },
             {
               badge: "Assurance-vie",
               title: "AV",
               text: "Abattement annuel de 4 600 € (9 200 € en couple) après 8 ans — la fiscalité des gains est modélisée à la sortie.",
+              params: undefined,
             },
             {
               badge: "PER",
               title: "Plan d'épargne retraite",
               text: "Versements déduits à votre TMI à l'entrée, sortie imposée selon la nature des fonds. L'arbitrage se voit dans le héro.",
+              params: undefined,
             },
           ].map((env, i) => (
             <Reveal key={env.badge} delay={i * 0.06}>
               <EnvelopeCard badge={env.badge} title={env.title}>
-                {tr(env.text)}
+                {tr(env.text, env.params)}
               </EnvelopeCard>
             </Reveal>
           ))}
