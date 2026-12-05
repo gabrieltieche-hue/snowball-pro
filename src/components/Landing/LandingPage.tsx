@@ -9,6 +9,7 @@ import {
   Check,
   ChevronDown,
   Dices,
+  ExternalLink,
   History,
   Landmark,
   LineChart,
@@ -1495,12 +1496,20 @@ export function LandingPage() {
               "Ce que les autres font pour gagner de l'argent, nous ne le faisons pas — et c'est vérifiable : chaque chiffre de ce site est calculé par le moteur, sur votre appareil.",
             )}
           </p>
-          <div className="text-center mt-4">
+          <div className="text-center mt-4 flex items-center justify-center gap-6 flex-wrap">
             <a
               href="#comparaison"
               className="inline-flex items-center gap-1.5 text-[11.5px] font-bold text-primary hover:underline transition-colors"
             >
               {tr("Revoir le tableau honnête")} <ArrowRight size={12} aria-hidden />
+            </a>
+            <a
+              href="https://github.com/gabrieltieche-hue/snowball-pro"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-[11.5px] font-bold text-text-muted hover:text-text hover:underline transition-colors"
+            >
+              {tr("Inspecter le code sur GitHub")} <ExternalLink size={12} aria-hidden />
             </a>
           </div>
         </Reveal>
@@ -2002,6 +2011,22 @@ export function LandingPage() {
               ))}
               <a href="#/login" className="hover:text-text transition-colors">
                 {tr("Se connecter")}
+              </a>
+              <a
+                href="https://github.com/gabrieltieche-hue/snowball-pro"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-text transition-colors"
+              >
+                {tr("Code source GitHub")}
+              </a>
+              <a
+                href="https://github.com/gabrieltieche-hue/snowball-pro/issues/new"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-text transition-colors"
+              >
+                {tr("Signaler un bug / Donner un avis")}
               </a>
             </nav>
           </div>

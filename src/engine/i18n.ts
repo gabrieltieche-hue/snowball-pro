@@ -1545,6 +1545,9 @@ const EN: Record<string, string> = {
   "Décaissement annulé": "Withdrawal simulation cancelled",
   "Calcul annulé": "Calculation cancelled",
   "Monte-Carlo annulé": "Monte Carlo cancelled",
+  "Inspecter le code sur GitHub": "Inspect the code on GitHub",
+  "Code source GitHub": "GitHub source code",
+  "Signaler un bug / Donner un avis": "Report a bug / Give feedback",
 }
 
 export function interpolate(template: string, params?: Record<string, string | number>): string {
